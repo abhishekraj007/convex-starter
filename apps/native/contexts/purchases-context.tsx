@@ -33,6 +33,8 @@ type RuntimeAppConfig = {
   revenueCatCreditProductIds?: Array<string>;
 };
 
+export type StorePurchaseResult = "success" | "cancelled" | "error";
+
 interface PurchasesContextType {
   customerInfo: CustomerInfo | null;
   packages: PurchasesPackage[];
@@ -40,7 +42,9 @@ interface PurchasesContextType {
   creditPackages: PurchasesStoreProduct[];
   isLoading: boolean;
   purchasePackage: (pkg: PurchasesPackage) => Promise<boolean>;
-  purchaseStoreProduct: (product: PurchasesStoreProduct) => Promise<boolean>;
+  purchaseStoreProduct: (
+    product: PurchasesStoreProduct,
+  ) => Promise<StorePurchaseResult>;
   restorePurchases: () => Promise<boolean>;
   presentPaywall: () => Promise<void>;
   logOutPurchases: () => Promise<void>;
@@ -157,7 +161,6 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
       setCustomerInfo(info);
 
       setIsInitialized(true);
-      console.log("revenuecat-> Initialized successfully with anonymous ID");
     } catch (error) {
       console.error("Error initializing purchases:", error);
     } finally {
@@ -183,7 +186,6 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
   };
 
   const getProducts = async (productIds: Array<string>) => {
-    console.log("fetching revenue products...");
 
     try {
       const products = await Purchases.getProducts(
@@ -246,13 +248,10 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
       const currentAppUserId = await Purchases.getAppUserID();
 
       if (currentAppUserId !== authenticatedUserId) {
-        console.log("revenuecat-> Logging in authenticated user");
 
         const { customerInfo: info } =
           await Purchases.logIn(authenticatedUserId);
         setCustomerInfo(info);
-
-        console.log("revenuecat-> User logged in successfully");
       }
 
       await syncRevenueCatAttributes(authenticatedUserId);
@@ -279,21 +278,31 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
 
   const purchaseStoreProduct = async (
     product: PurchasesStoreProduct,
-  ): Promise<boolean> => {
+  ): Promise<StorePurchaseResult> => {
     try {
       const isIdentified = await identifyRevenueCatUser("purchase product");
 
       if (!isIdentified) {
-        return false;
+        return "error";
       }
 
       const { customerInfo: info } =
         await Purchases.purchaseStoreProduct(product);
       setCustomerInfo(info);
-      return true;
+      return "success";
     } catch (error) {
+      const userCancelled =
+        typeof error === "object" &&
+        error !== null &&
+        "userCancelled" in error &&
+        Boolean((error as { userCancelled?: boolean }).userCancelled);
+
+      if (userCancelled) {
+        return "cancelled";
+      }
+
       console.error("Error purchasing product:", error);
-      return false;
+      return "error";
     }
   };
 
@@ -354,8 +363,6 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
 
   const presentPaywall = async () => {
     try {
-      console.log("[RevenueCat] Presenting paywall...");
-
       const isIdentified = await identifyRevenueCatUser("present paywall");
 
       if (!isIdentified) {
@@ -364,35 +371,18 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
 
       const paywallResult: PAYWALL_RESULT = await RevenueCatUI.presentPaywall();
 
-      console.log("[RevenueCat] Paywall result:", paywallResult);
-
       switch (paywallResult) {
         case PAYWALL_RESULT.RESTORED:
-          console.log(
-            "[RevenueCat] Purchase restored, refreshing customer info...",
-          );
           const restoredInfo = await Purchases.getCustomerInfo();
           setCustomerInfo(restoredInfo);
-          console.log("[RevenueCat] Restored customer info:", {
-            activeEntitlements: Object.keys(restoredInfo.entitlements.active),
-            allEntitlements: Object.keys(restoredInfo.entitlements.all),
-          });
           break;
 
         case PAYWALL_RESULT.PURCHASED:
-          console.log(
-            "[RevenueCat] Purchase successful, refreshing customer info...",
-          );
           const info = await Purchases.getCustomerInfo();
           setCustomerInfo(info);
-          console.log("[RevenueCat] Customer info:", {
-            activeEntitlements: Object.keys(info.entitlements.active),
-            allEntitlements: Object.keys(info.entitlements.all),
-          });
           break;
 
         case PAYWALL_RESULT.CANCELLED:
-          console.log("[RevenueCat] User cancelled the paywall");
           break;
 
         case PAYWALL_RESULT.NOT_PRESENTED:

@@ -149,5 +149,96 @@
     "startJourney": "Comment puis-je vous aider aujourd'hui ?",
     "startDescription": "Demandez-moi n'importe quoi — rédaction, codage, recherche, brainstorming, analyse ou conseils.",
     "inputPlaceholder": "Demandez-moi n'importe quoi..."
+  },
+  "starter": {
+    "home": {
+      "welcomeTitle": "Construisez plus vite avec Convex",
+      "welcomeBody": "L'authentification, les données en temps réel, les envois de fichiers, les notifications push, les abonnements et un design system natif iOS sont déjà en place.",
+      "explore": "Explorer les composants",
+      "quickActions": "Actions rapides",
+      "uploadsTitle": "Fichiers",
+      "uploadsBody": "Cloudflare R2",
+      "notificationsTitle": "Notifications",
+      "notificationsBody": "Push et locales",
+      "accountTitle": "Compte",
+      "accountBody": "Réglages et facturation",
+      "included": "Inclus dans ce starter",
+      "authTitle": "Authentification",
+      "authBody": "Connexion par email, Google et Apple avec Better Auth.",
+      "dataTitle": "Backend en temps réel",
+      "dataBody": "Requêtes et mutations Convex avec cache local.",
+      "mediaTitle": "Envoi de fichiers",
+      "mediaBody": "Envois vers Cloudflare R2 avec aperçus mis en cache.",
+      "billingTitle": "Abonnements",
+      "billingBody": "Paywalls RevenueCat et packs de crédits.",
+      "designTitle": "Design natif",
+      "designBody": "Onglets natifs, grands titres, Dynamic Type et haptique.",
+      "componentsTitle": "Composants",
+      "componentsBody": "Boutons, images et typographie"
+    },
+    "uploads": {
+      "intro": "Choisissez une image, envoyez-la vers Cloudflare R2 et gérez tout depuis une seule liste.",
+      "composerTitle": "Envoyer une image",
+      "composerBody": "Les images sont redimensionnées pour l'aperçu et stockées dans votre bucket Cloudflare R2.",
+      "previewLabel": "Aperçu de l'image sélectionnée",
+      "select": "Choisir une image",
+      "upload": "Envoyer",
+      "successBody": "Votre image est maintenant disponible dans la liste.",
+      "deleteTitle": "Supprimer le fichier",
+      "deleteBody": "Cela retire le fichier de votre bibliothèque. Cette action est irréversible.",
+      "deletedAnnouncement": "Fichier supprimé",
+      "deleteFailed": "Le fichier n'a pas pu être supprimé.",
+      "emptyTitle": "Aucun fichier pour le moment",
+      "emptyBody": "Choisissez une image ci-dessus pour la voir apparaître ici.",
+      "signInTitle": "Connectez-vous pour gérer vos fichiers",
+      "signInBody": "Vos fichiers sont liés à votre compte et vous suivent sur tous vos appareils.",
+      "yourFiles": "Vos fichiers"
+    },
+    "notifications": {
+      "intro": "Demandez l'autorisation au bon moment, envoyez-vous une notification de test et consultez les envois récents.",
+      "statusTitle": "Notifications push",
+      "statusDisabled": "Cet appareil n'est pas encore inscrit aux notifications push.",
+      "enabledBody": "Cet appareil est inscrit aux notifications push.",
+      "composerTitle": "Envoyer une notification de test",
+      "composerBody": "Envoyez un push à tous les appareils inscrits sur ce compte.",
+      "titleLabel": "Titre",
+      "titlePlaceholder": "Titre de la notification",
+      "bodyLabel": "Message",
+      "bodyPlaceholder": "Corps de la notification",
+      "send": "Envoyer la notification",
+      "recent": "Notifications récentes",
+      "empty": "Aucune notification pour le moment.",
+      "missingFields": "Ajoutez un titre et un message.",
+      "missingUser": "Le profil est encore en cours de chargement. Réessayez dans un instant.",
+      "sentBody": "La notification a été envoyée.",
+      "sendFailed": "La notification n'a pas pu être envoyée.",
+      "signInTitle": "Connectez-vous pour les notifications",
+      "signInBody": "Les notifications arrivent sur les appareils inscrits sur votre compte."
+    },
+    "account": {
+      "preferences": "Préférences",
+      "haptics": "Haptique",
+      "hapticsDescription": "Joue un retour discret lors des sélections et des résultats.",
+      "version": "Version",
+      "actionsDescription": "Effacez les données locales ou supprimez définitivement votre compte."
+    },
+    "appearance": {
+      "system": "Système",
+      "description": "Suivez l'apparence du système ou choisissez un thème."
+    },
+    "credits": {
+      "intro": "Rechargez des crédits pour les actions IA. Les achats sont traités par l'App Store.",
+      "purchaseFailed": "L'achat ne s'est pas terminé.",
+      "emptyTitle": "Aucun pack de crédits",
+      "emptyBody": "Configurez des produits de crédits dans RevenueCat pour les afficher ici.",
+      "popular": "POPULAIRE",
+      "selectPackage": "Sélectionner un pack"
+    },
+    "tabs": {
+      "home": "Accueil",
+      "uploads": "Fichiers",
+      "notifications": "Notifications",
+      "account": "Compte"
+    }
   }
 }

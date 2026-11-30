@@ -4,11 +4,6 @@ import type { Locale } from "@/lib/i18n";
 const accountTranslations: Record<string, string> = {
   "common.ok": "OK",
   "chat.clear": "Clear",
-  "tabs.home": "Home",
-  "tabs.uploads": "Uploads",
-  "tabs.features": "Features",
-  "tabs.notifications": "Notifications",
-  "tabs.account": "Account",
   "language.english": "English",
   "appearance.theme": "Theme",
   "appearance.light": "Light",

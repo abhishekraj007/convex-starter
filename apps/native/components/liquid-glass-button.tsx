@@ -14,6 +14,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useAppTheme } from "@/contexts/app-theme-context";
+import { useAccessibilityPreferences } from "@/hooks/use-accessibility-preferences";
 import { cn } from "@/lib/utils";
 
 type HeroUIButtonProps = ComponentProps<typeof Button>;
@@ -21,6 +22,7 @@ type Variant = NonNullable<HeroUIButtonProps["variant"]>;
 
 type LiquidGlassButtonProps = PropsWithChildren<{
   accessibilityLabel?: string;
+  accessibilityHint?: string;
   className?: string;
   size?: HeroUIButtonProps["size"];
   variant?: Variant;
@@ -34,6 +36,7 @@ type LiquidGlassButtonProps = PropsWithChildren<{
 
 export function LiquidGlassButton({
   accessibilityLabel,
+  accessibilityHint,
   children,
   className,
   size = "md",
@@ -46,8 +49,8 @@ export function LiquidGlassButton({
   tintColor,
 }: LiquidGlassButtonProps) {
   const { isDark } = useAppTheme();
+  const { reduceTransparency } = useAccessibilityPreferences();
 
-  // Resolve all variant background colors from the theme unconditionally.
   const colorAccent = useThemeColor("accent");
   const colorDefault = useThemeColor("default");
   const colorSurface = useThemeColor("surface");
@@ -57,6 +60,7 @@ export function LiquidGlassButton({
 
   const canUseLiquidGlass =
     Platform.OS === "ios" &&
+    !reduceTransparency &&
     isLiquidGlassAvailable() &&
     isGlassEffectAPIAvailable();
 
@@ -64,6 +68,7 @@ export function LiquidGlassButton({
     return (
       <Button
         accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
         className={cn(fullWidth && "w-full", className)}
         isDisabled={isDisabled}
         isIconOnly={isIconOnly}
@@ -76,7 +81,6 @@ export function LiquidGlassButton({
     );
   }
 
-  // Map each variant to a theme-reactive background color for the glass overlay.
   const bgColorByVariant: Record<Variant, string> = {
     primary: colorAccent,
     secondary: colorDefault,
@@ -106,7 +110,10 @@ export function LiquidGlassButton({
       tintColor={tintColor}
     >
       <Pressable
+        accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
+        accessibilityState={{ disabled: isDisabled }}
         className={cn(
           "flex-row items-center justify-center gap-2",
           isIconOnly ? "h-9 w-9" : "min-h-10 px-4 py-2",

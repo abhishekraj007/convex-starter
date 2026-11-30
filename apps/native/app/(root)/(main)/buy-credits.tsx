@@ -1,15 +1,18 @@
 import { Button, Spinner, useThemeColor } from "heroui-native";
 import { useEffect, useState } from "react";
-import { ScrollView, Text, View, Pressable } from "react-native";
-import { Coins, Check, Sparkles, Zap } from "lucide-react-native";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Check, Coins, Sparkles, Zap } from "lucide-react-native";
 import { usePurchases } from "@/contexts/purchases-context";
 import { useRouter } from "expo-router";
-import Purchases, { PurchasesStoreProduct } from "react-native-purchases";
+import type { PurchasesStoreProduct } from "react-native-purchases";
 import Animated, {
   FadeInDown,
   FadeInUp,
+  useReducedMotion,
   ZoomIn,
 } from "react-native-reanimated";
+import { useTranslation } from "@/hooks/use-translation";
+import { haptics } from "@/lib/haptics";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -18,9 +21,11 @@ export default function BuyCreditsScreen() {
   const surfaceColor = useThemeColor("surface");
   const foregroundColor = useThemeColor("foreground");
   const accentForeground = useThemeColor("accent-foreground");
+  const reduceMotion = useReducedMotion();
+  const { t } = useTranslation();
 
   const router = useRouter();
-  const { creditPackages, isLoading } = usePurchases();
+  const { creditPackages, isLoading, purchaseStoreProduct } = usePurchases();
   const [selectedProduct, setSelectedProduct] =
     useState<PurchasesStoreProduct>();
   const [isPurchasing, setIsPurchasing] = useState(false);
@@ -52,49 +57,61 @@ export default function BuyCreditsScreen() {
   }, [popularIndex, selectedProduct, sortedPackages]);
 
   const handlePurchase = async () => {
-    if (!selectedProduct) return;
+    if (!selectedProduct) {
+      return;
+    }
 
     try {
       setIsPurchasing(true);
-      await Purchases.purchaseStoreProduct(selectedProduct);
+      const result = await purchaseStoreProduct(selectedProduct);
+
+      if (result === "cancelled") {
+        return;
+      }
+
+      if (result === "error") {
+        haptics.error();
+        Alert.alert(t("alerts.error"), t("starter.credits.purchaseFailed"));
+        return;
+      }
+
+      haptics.success();
       router.back();
-    } catch (error) {
-      console.log("Purchase error:", error);
     } finally {
       setIsPurchasing(false);
     }
   };
 
-  const getPopularIndex = () => {
-    return popularIndex;
-  };
-
   return (
-    <View className="flex-1 bg-background ">
+    <View className="flex-1 bg-background">
       <Animated.View
-        entering={FadeInUp.duration(600).springify()}
-        className="items-center gap-4 pt-8 pb-6 px-5"
+        entering={reduceMotion ? undefined : FadeInUp.duration(420)}
+        className="items-center gap-2 px-5 pb-5 pt-6"
       >
         <View className="relative">
           <View
-            className="absolute w-24 h-24 rounded-full opacity-20"
-            style={{ backgroundColor: accentColor, top: -2, left: -2 }}
+            className="absolute left-0 top-0 h-24 w-24 rounded-full opacity-20"
+            style={{ backgroundColor: accentColor }}
           />
           <View
-            className="w-18 h-18 rounded-full items-center justify-center shadow-lg"
+            className="h-18 w-18 items-center justify-center rounded-full shadow-lg"
             style={{ backgroundColor: accentColor }}
           >
             <Coins size={40} color={accentForeground} strokeWidth={2.5} />
           </View>
-          <Animated.View
-            entering={ZoomIn.delay(400).springify()}
-            className="absolute -top-1 -right-1"
-          >
-            <Sparkles size={20} color={accentColor} fill={accentColor} />
-          </Animated.View>
+          {reduceMotion ? null : (
+            <Animated.View
+              entering={ZoomIn.delay(300)}
+              className="absolute -right-1 -top-1"
+            >
+              <Sparkles size={20} color={accentColor} fill={accentColor} />
+            </Animated.View>
+          )}
         </View>
 
-        <Text className="text-3xl font-bold text-foreground">Buy Credits</Text>
+        <Text className="text-center text-base leading-6 text-muted">
+          {t("starter.credits.intro")}
+        </Text>
       </Animated.View>
 
       <ScrollView
@@ -102,31 +119,50 @@ export default function BuyCreditsScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: 20,
+          paddingBottom: 20,
         }}
       >
         {isLoading ? (
-          <View className="py-8 items-center">
+          <View className="items-center py-8">
             <Spinner size="lg" />
+          </View>
+        ) : sortedPackages.length === 0 ? (
+          <View className="items-center gap-2 py-10">
+            <Text
+              accessibilityRole="header"
+              className="text-lg font-semibold text-foreground"
+            >
+              {t("starter.credits.emptyTitle")}
+            </Text>
+            <Text className="max-w-xs text-center text-sm leading-5 text-muted">
+              {t("starter.credits.emptyBody")}
+            </Text>
           </View>
         ) : (
           <View className="gap-4">
             {sortedPackages.map((option, index) => {
               const isSelected =
                 selectedProduct?.identifier === option.identifier;
-              const isPopular = index === getPopularIndex();
-              const delay = index * 100;
+              const isPopular = index === popularIndex;
 
               return (
                 <AnimatedPressable
                   key={option.identifier}
-                  entering={FadeInDown.delay(delay).duration(500).springify()}
-                  onPress={() => setSelectedProduct(option)}
+                  entering={
+                    reduceMotion ? undefined : FadeInDown.delay(index * 70)
+                  }
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${option.title}, ${option.priceString}`}
+                  accessibilityState={{ selected: isSelected }}
+                  onPress={() => {
+                    haptics.selection();
+                    setSelectedProduct(option);
+                  }}
                 >
                   <View className="relative">
                     {isPopular && (
-                      <Animated.View
-                        entering={ZoomIn.delay(delay + 200).springify()}
-                        className="absolute -top-3 right-4 px-4 py-1.5 rounded-full z-10 flex-row items-center gap-1 shadow-md"
+                      <View
+                        className="absolute -top-3 right-4 z-10 flex-row items-center gap-1 rounded-full px-4 py-1.5 shadow-md"
                         style={{ backgroundColor: accentColor }}
                       >
                         <Zap
@@ -135,37 +171,26 @@ export default function BuyCreditsScreen() {
                           fill={accentForeground}
                         />
                         <Text className="text-xs font-bold text-accent-foreground">
-                          POPULAR
+                          {t("starter.credits.popular")}
                         </Text>
-                      </Animated.View>
+                      </View>
                     )}
 
                     <View
-                      className="rounded-3xl overflow-hidden"
+                      className="rounded-3xl border-2 px-6 py-4"
                       style={{
-                        shadowColor: isSelected ? accentColor : "#000",
-                        shadowOffset: { width: 0, height: 4 },
-                        shadowOpacity: isSelected ? 0.3 : 0.1,
-                        shadowRadius: isSelected ? 12 : 8,
-                        elevation: isSelected ? 8 : 4,
+                        backgroundColor: isSelected
+                          ? accentColor
+                          : surfaceColor,
+                        borderColor: isSelected ? accentColor : "transparent",
                       }}
                     >
-                      <View
-                        className="px-6 py-4 border-2"
-                        style={{
-                          backgroundColor: isSelected
-                            ? accentColor
-                            : surfaceColor,
-                          borderColor: isSelected ? accentColor : "transparent",
-                        }}
-                      >
-                        <PackageContent
-                          option={option}
-                          isSelected={isSelected}
-                          foregroundColor={foregroundColor}
-                          accentForeground={accentForeground}
-                        />
-                      </View>
+                      <PackageContent
+                        option={option}
+                        isSelected={isSelected}
+                        foregroundColor={foregroundColor}
+                        accentForeground={accentForeground}
+                      />
                     </View>
                   </View>
                 </AnimatedPressable>
@@ -176,34 +201,29 @@ export default function BuyCreditsScreen() {
       </ScrollView>
 
       <Animated.View
-        entering={FadeInUp.delay(400).duration(600).springify()}
-        className="px-5 pt-4 pb-8"
+        entering={reduceMotion ? undefined : FadeInUp.delay(250)}
+        className="px-5 pb-8 pt-4"
       >
         <Button
           variant="primary"
           size="lg"
-          onPress={handlePurchase}
+          onPress={() => void handlePurchase()}
           isDisabled={!selectedProduct || isPurchasing}
-          className="w-full shadow-lg"
+          className="w-full"
+          accessibilityLabel={
+            selectedProduct
+              ? `${t("account.profile.buyCredits")} ${selectedProduct.title}`
+              : t("starter.credits.selectPackage")
+          }
         >
           {isPurchasing ? (
-            <View className="flex-row items-center gap-2">
-              <Spinner size="sm" color={accentForeground} />
-              <Text className="text-accent-foreground font-semibold text-base">
-                Processing...
-              </Text>
-            </View>
+            <Spinner size="sm" />
           ) : (
-            <>
-              {selectedProduct && (
-                <Coins size={20} color={accentForeground} strokeWidth={2.5} />
-              )}
-              <Text className="text-accent-foreground font-semibold text-base">
-                {selectedProduct
-                  ? `Buy ${selectedProduct.title}`
-                  : "Select a Package"}
-              </Text>
-            </>
+            <Button.Label>
+              {selectedProduct
+                ? `${t("account.profile.buyCredits")} · ${selectedProduct.title}`
+                : t("starter.credits.selectPackage")}
+            </Button.Label>
           )}
         </Button>
       </Animated.View>
@@ -211,54 +231,49 @@ export default function BuyCreditsScreen() {
   );
 }
 
-// Separate component for package content
-const PackageContent: React.FC<{
+type PackageContentProps = {
   option: PurchasesStoreProduct;
   isSelected: boolean;
   foregroundColor: string;
   accentForeground: string;
-}> = ({ option, isSelected, foregroundColor, accentForeground }) => {
+};
+
+function PackageContent({
+  option,
+  isSelected,
+  foregroundColor,
+  accentForeground,
+}: PackageContentProps) {
+  const contentColor = isSelected ? accentForeground : foregroundColor;
+
   return (
-    <View className="flex-row items-center justify-between">
-      <View className="gap-2 flex-1">
+    <View className="flex-row items-center justify-between gap-4">
+      <View className="flex-1 gap-1">
         <Text
+          maxFontSizeMultiplier={2}
           className="text-2xl font-bold"
-          style={{
-            color: isSelected ? accentForeground : foregroundColor,
-          }}
+          style={{ color: contentColor }}
         >
           {option.title}
         </Text>
         <Text
           className="text-lg font-semibold"
-          style={{
-            color: isSelected ? accentForeground : foregroundColor,
-            opacity: isSelected ? 0.9 : 0.7,
-          }}
+          style={{ color: contentColor, opacity: 0.8 }}
         >
           {option.priceString}
         </Text>
       </View>
 
-      {/* Checkbox */}
       <View
-        className="w-10 h-10 rounded-full items-center justify-center"
+        className="h-10 w-10 items-center justify-center rounded-full"
         style={{
           backgroundColor: isSelected ? accentForeground : "transparent",
           borderWidth: 2,
-          borderColor: isSelected ? accentForeground : foregroundColor + "40",
+          borderColor: isSelected ? accentForeground : `${foregroundColor}40`,
         }}
       >
-        {isSelected && (
-          <Animated.View entering={ZoomIn.duration(200).springify()}>
-            <Check
-              size={20}
-              color={isSelected ? "#000" : foregroundColor}
-              strokeWidth={3}
-            />
-          </Animated.View>
-        )}
+        {isSelected && <Check size={20} color="#000" strokeWidth={3} />}
       </View>
     </View>
   );
-};
+}

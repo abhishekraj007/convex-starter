@@ -15,7 +15,7 @@ export const AccountGuestSummary = ({
     <Surface className="p-4 gap-3">
       <View className="gap-2">
         <Button variant="primary" onPress={onLogin}>
-          {t("account.guest.login")}
+          {t("common.signIn")}
         </Button>
       </View>
     </Surface>

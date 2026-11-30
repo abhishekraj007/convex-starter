@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Button, Input, Label, Spinner, TextField } from "heroui-native";
 import { useEmailAuth } from "@/lib/betterAuth/email";
 
@@ -32,7 +33,7 @@ export default function ForgotPasswordScreen() {
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       className="flex-1 bg-background"
       contentContainerStyle={{
         paddingTop: insets.top + 24,
@@ -40,6 +41,8 @@ export default function ForgotPasswordScreen() {
         paddingHorizontal: 24,
       }}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      bottomOffset={24}
     >
       <Pressable
         onPress={() => router.back()}
@@ -91,6 +94,6 @@ export default function ForgotPasswordScreen() {
           <Text className="text-sm text-muted">Back to sign in</Text>
         </Pressable>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }

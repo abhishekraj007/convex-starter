@@ -4,11 +4,11 @@ import { useState } from "react";
 import {
   Alert,
   Pressable,
-  ScrollView,
   Text,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import {
   Button,
   Input,
@@ -80,7 +80,7 @@ export default function ResetPasswordScreen() {
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       className="flex-1 bg-background"
       contentContainerStyle={{
         paddingTop: insets.top + 24,
@@ -88,6 +88,8 @@ export default function ResetPasswordScreen() {
         paddingHorizontal: 24,
       }}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      bottomOffset={24}
     >
       <Pressable
         onPress={() => router.back()}
@@ -202,6 +204,6 @@ export default function ResetPasswordScreen() {
           </Pressable>
         </View>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }

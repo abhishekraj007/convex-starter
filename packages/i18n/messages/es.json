@@ -149,5 +149,96 @@
     "startJourney": "¿Cómo puedo ayudarte hoy?",
     "startDescription": "Pregúntame cualquier cosa — escritura, código, investigación, ideas, análisis o consejos.",
     "inputPlaceholder": "Pregúntame cualquier cosa..."
+  },
+  "starter": {
+    "home": {
+      "welcomeTitle": "Construye más rápido con Convex",
+      "welcomeBody": "La autenticación, los datos en tiempo real, las subidas de archivos, las notificaciones push, las suscripciones y un sistema de diseño nativo de iOS ya están listos.",
+      "explore": "Explorar componentes",
+      "quickActions": "Acciones rápidas",
+      "uploadsTitle": "Archivos",
+      "uploadsBody": "Cloudflare R2",
+      "notificationsTitle": "Notificaciones",
+      "notificationsBody": "Push y locales",
+      "accountTitle": "Cuenta",
+      "accountBody": "Ajustes y facturación",
+      "included": "Incluido en este starter",
+      "authTitle": "Autenticación",
+      "authBody": "Inicio de sesión con email, Google y Apple mediante Better Auth.",
+      "dataTitle": "Backend en tiempo real",
+      "dataBody": "Consultas y mutaciones de Convex con caché local.",
+      "mediaTitle": "Subida de archivos",
+      "mediaBody": "Subidas a Cloudflare R2 con vistas previas en caché.",
+      "billingTitle": "Suscripciones",
+      "billingBody": "Paywalls de RevenueCat y paquetes de créditos.",
+      "designTitle": "Diseño nativo",
+      "designBody": "Pestañas nativas, títulos grandes, Dynamic Type y háptica.",
+      "componentsTitle": "Componentes",
+      "componentsBody": "Botones, imágenes y texto"
+    },
+    "uploads": {
+      "intro": "Elige una imagen de tu biblioteca, súbela a Cloudflare R2 y gestiónala desde una sola lista.",
+      "composerTitle": "Subir una imagen",
+      "composerBody": "Las imágenes se redimensionan para la vista previa y se guardan en tu bucket de Cloudflare R2.",
+      "previewLabel": "Vista previa de la imagen seleccionada",
+      "select": "Elegir imagen",
+      "upload": "Subir",
+      "successBody": "Tu imagen ya está disponible en la lista.",
+      "deleteTitle": "Eliminar archivo",
+      "deleteBody": "Esto elimina el archivo de tu biblioteca. No se puede deshacer.",
+      "deletedAnnouncement": "Archivo eliminado",
+      "deleteFailed": "No se pudo eliminar el archivo.",
+      "emptyTitle": "Aún no hay archivos",
+      "emptyBody": "Elige una imagen arriba para verla aparecer aquí.",
+      "signInTitle": "Inicia sesión para gestionar archivos",
+      "signInBody": "Tus archivos están vinculados a tu cuenta y te siguen entre dispositivos.",
+      "yourFiles": "Tus archivos"
+    },
+    "notifications": {
+      "intro": "Pide permiso en contexto, envíate una notificación de prueba y revisa las entregas recientes.",
+      "statusTitle": "Notificaciones push",
+      "statusDisabled": "Este dispositivo aún no se ha registrado para notificaciones push.",
+      "enabledBody": "Este dispositivo está registrado para notificaciones push.",
+      "composerTitle": "Enviar una notificación de prueba",
+      "composerBody": "Envía un push a todos los dispositivos registrados en esta cuenta.",
+      "titleLabel": "Título",
+      "titlePlaceholder": "Título de la notificación",
+      "bodyLabel": "Mensaje",
+      "bodyPlaceholder": "Cuerpo de la notificación",
+      "send": "Enviar notificación",
+      "recent": "Notificaciones recientes",
+      "empty": "Aún no hay notificaciones.",
+      "missingFields": "Añade un título y un mensaje.",
+      "missingUser": "El perfil aún se está cargando. Inténtalo de nuevo en un momento.",
+      "sentBody": "La notificación se envió.",
+      "sendFailed": "No se pudo enviar la notificación.",
+      "signInTitle": "Inicia sesión para las notificaciones",
+      "signInBody": "Las notificaciones llegan a los dispositivos registrados en tu cuenta."
+    },
+    "account": {
+      "preferences": "Preferencias",
+      "haptics": "Háptica",
+      "hapticsDescription": "Reproduce una respuesta sutil al seleccionar y al terminar acciones.",
+      "version": "Versión",
+      "actionsDescription": "Borra los datos locales o elimina tu cuenta de forma permanente."
+    },
+    "appearance": {
+      "system": "Sistema",
+      "description": "Sigue la apariencia del sistema o elige un tema."
+    },
+    "credits": {
+      "intro": "Recarga créditos para acciones de IA. Las compras se procesan en la App Store.",
+      "purchaseFailed": "La compra no se completó.",
+      "emptyTitle": "No hay paquetes de créditos",
+      "emptyBody": "Configura productos de créditos en RevenueCat para verlos aquí.",
+      "popular": "POPULAR",
+      "selectPackage": "Selecciona un paquete"
+    },
+    "tabs": {
+      "home": "Inicio",
+      "uploads": "Archivos",
+      "notifications": "Notificaciones",
+      "account": "Cuenta"
+    }
   }
 }

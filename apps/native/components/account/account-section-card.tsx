@@ -15,7 +15,12 @@ export const AccountSectionCard = ({
   return (
     <Surface className="p-4 gap-3">
       <View>
-        <Text className="text-lg font-semibold text-foreground">{title}</Text>
+        <Text
+          accessibilityRole="header"
+          className="text-lg font-semibold text-foreground"
+        >
+          {title}
+        </Text>
         {description && (
           <Text className="text-xs text-muted">{description}</Text>
         )}

@@ -109,6 +109,10 @@ export function useExpoUpdatesBootstrap(options?: { test?: boolean }) {
   const lastCheckAtRef = useRef(0);
 
   useEffect(() => {
+    if (__DEV__ && !testMode) {
+      return;
+    }
+
     if (didLogLaunchRef.current) {
       return;
     }
@@ -116,7 +120,7 @@ export function useExpoUpdatesBootstrap(options?: { test?: boolean }) {
     didLogLaunchRef.current = true;
     console.log(LOG_PREFIX, "Running update", getRunningUpdateInfo());
     void logRecentUpdateIssues();
-  }, []);
+  }, [testMode]);
 
   useEffect(() => {
     if (!checkError) {

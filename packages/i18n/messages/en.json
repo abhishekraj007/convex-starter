@@ -149,5 +149,96 @@
     "startJourney": "How can I help you today?",
     "startDescription": "Ask me anything — writing, coding, research, brainstorming, analysis, or advice.",
     "inputPlaceholder": "Ask me anything..."
+  },
+  "starter": {
+    "home": {
+      "welcomeTitle": "Build faster with Convex",
+      "welcomeBody": "Authentication, realtime data, file uploads, push notifications, subscriptions, and a native iOS design system are already wired up.",
+      "explore": "Explore components",
+      "quickActions": "Quick actions",
+      "uploadsTitle": "Uploads",
+      "uploadsBody": "Cloudflare R2",
+      "notificationsTitle": "Notifications",
+      "notificationsBody": "Push and local",
+      "accountTitle": "Account",
+      "accountBody": "Settings and billing",
+      "included": "Included in this starter",
+      "authTitle": "Authentication",
+      "authBody": "Email, Google, and Apple sign-in with Better Auth.",
+      "dataTitle": "Realtime backend",
+      "dataBody": "Convex queries and mutations with a local query cache.",
+      "mediaTitle": "File uploads",
+      "mediaBody": "Cloudflare R2 uploads with cached image previews.",
+      "billingTitle": "Subscriptions",
+      "billingBody": "RevenueCat paywalls and credit packs.",
+      "designTitle": "Native design",
+      "designBody": "Native tabs, large titles, Dynamic Type, and haptics.",
+      "componentsTitle": "Components",
+      "componentsBody": "Buttons, images, and type"
+    },
+    "uploads": {
+      "intro": "Pick an image from your library, upload it to Cloudflare R2, and manage everything in one list.",
+      "composerTitle": "Upload an image",
+      "composerBody": "Images are resized for preview and stored in your Cloudflare R2 bucket.",
+      "previewLabel": "Selected image preview",
+      "select": "Choose image",
+      "upload": "Upload",
+      "successBody": "Your image is now available in the list.",
+      "deleteTitle": "Delete file",
+      "deleteBody": "This removes the file from your library. This cannot be undone.",
+      "deletedAnnouncement": "File deleted",
+      "deleteFailed": "The file could not be deleted.",
+      "emptyTitle": "Nothing uploaded yet",
+      "emptyBody": "Choose an image above to see it appear here.",
+      "signInTitle": "Sign in to manage files",
+      "signInBody": "Your uploads are tied to your account so they follow you across devices.",
+      "yourFiles": "Your files"
+    },
+    "notifications": {
+      "intro": "Ask for permission in context, send yourself a test push, and review recent deliveries.",
+      "statusTitle": "Push notifications",
+      "statusDisabled": "This device has not registered for push notifications yet.",
+      "enabledBody": "This device is registered for push notifications.",
+      "composerTitle": "Send a test notification",
+      "composerBody": "Deliver a push to every device registered to this account.",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Notification title",
+      "bodyLabel": "Message",
+      "bodyPlaceholder": "Notification body",
+      "send": "Send notification",
+      "recent": "Recent notifications",
+      "empty": "No notifications yet.",
+      "missingFields": "Add a title and a message.",
+      "missingUser": "The signed-in profile is still loading. Try again in a moment.",
+      "sentBody": "The notification was sent.",
+      "sendFailed": "The notification could not be sent.",
+      "signInTitle": "Sign in for notifications",
+      "signInBody": "Notifications are delivered to the devices registered to your account."
+    },
+    "account": {
+      "preferences": "Preferences",
+      "haptics": "Haptics",
+      "hapticsDescription": "Play subtle feedback for selections and results.",
+      "version": "Version",
+      "actionsDescription": "Clear local data or permanently delete your account."
+    },
+    "appearance": {
+      "system": "System",
+      "description": "Follow the system appearance or choose a theme."
+    },
+    "credits": {
+      "intro": "Top up credits for AI actions. Purchases are processed by the App Store.",
+      "purchaseFailed": "The purchase did not complete.",
+      "emptyTitle": "No credit packs available",
+      "emptyBody": "Configure credit products in RevenueCat to show them here.",
+      "popular": "POPULAR",
+      "selectPackage": "Select a package"
+    },
+    "tabs": {
+      "home": "Home",
+      "uploads": "Uploads",
+      "notifications": "Notifications",
+      "account": "Account"
+    }
   }
 }

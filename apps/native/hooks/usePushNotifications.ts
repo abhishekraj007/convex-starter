@@ -5,97 +5,91 @@ import { useConvexAuth, useMutation } from "convex/react";
 import { api } from "@convex-starter/backend/convex/_generated/api";
 import Constants from "expo-constants";
 
-// Configure notification behavior
+// Configure notification behavior once at module scope.
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
     shouldShowBanner: true,
     shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: true,
   }),
 });
 
-export function usePushNotifications(userId?: string) {
+async function getExpoPushToken() {
+  const projectId =
+    Constants.easConfig?.projectId ??
+    Constants.expoConfig?.extra?.eas?.projectId;
+
+  if (!projectId) {
+    throw new Error(
+      "Missing EAS project ID. Run EAS project init for this app and rebuild the native app.",
+    );
+  }
+
+  const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
+  return tokenData.data;
+}
+
+/**
+ * Silent registration. This never asks for permission: the notification
+ * screen asks in context when the user opts in. Here we only refresh the
+ * token for users who already granted permission.
+ */
+export function usePushNotifications() {
   const { isAuthenticated } = useConvexAuth();
   const [expoPushToken, setExpoPushToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
   const recordToken = useMutation(
     api.pushNotifications.recordPushNotificationToken,
   );
 
   useEffect(() => {
-    if (!isAuthenticated || !userId) {
+    if (!isAuthenticated) {
       return;
     }
 
-    registerForPushNotificationsAsync()
-      .then((token) => {
-        if (token) {
-          setExpoPushToken(token);
-          // Register token with backend
-          recordToken({ token }).catch((err) => {
-            if (err?.message === "Not authenticated") {
-              return;
-            }
-            console.error("Failed to record push token:", err);
-            setError(err.message);
+    let isMounted = true;
+
+    const register = async () => {
+      try {
+        if (Platform.OS === "android") {
+          await Notifications.setNotificationChannelAsync("default", {
+            name: "default",
+            importance: Notifications.AndroidImportance.MAX,
+            vibrationPattern: [0, 250, 250, 250],
+            lightColor: "#FF231F7C",
           });
         }
-      })
-      .catch((err) => {
-        console.error("Failed to get push token:", err);
-        setError(err.message);
-      });
-  }, [isAuthenticated, userId, recordToken]);
+
+        const { status } = await Notifications.getPermissionsAsync();
+        if (status !== "granted") {
+          return;
+        }
+
+        const token = await getExpoPushToken();
+        if (!isMounted) {
+          return;
+        }
+
+        setExpoPushToken(token);
+        await recordToken({ token });
+      } catch (registrationError) {
+        if (isMounted) {
+          setError(
+            registrationError instanceof Error
+              ? registrationError.message
+              : "Could not register this device for notifications.",
+          );
+        }
+      }
+    };
+
+    void register();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isAuthenticated, recordToken]);
 
   return { expoPushToken, error };
-}
-
-async function registerForPushNotificationsAsync(): Promise<string | null> {
-  let token: string | null = null;
-
-  if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("default", {
-      name: "default",
-      importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: "#FF231F7C",
-    });
-  }
-
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
-
-  if (existingStatus !== "granted") {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
-  }
-
-  if (finalStatus !== "granted") {
-    console.log("Failed to get push token for push notification!");
-    return null;
-  }
-
-  try {
-    const projectId =
-      Constants.easConfig?.projectId ??
-      Constants.expoConfig?.extra?.eas?.projectId;
-
-    if (!projectId) {
-      throw new Error(
-        "Missing EAS project ID. Run EAS project init for this app and rebuild the native app.",
-      );
-    }
-
-    const tokenData = await Notifications.getExpoPushTokenAsync({
-      projectId,
-    });
-    token = tokenData.data;
-  } catch (e) {
-    console.error("Error getting push token:", e);
-  }
-
-  return token;
 }

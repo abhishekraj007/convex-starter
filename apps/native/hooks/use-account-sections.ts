@@ -7,10 +7,11 @@ import {
   Bell,
   FileCheck,
   FileText,
+  LayoutGrid,
+  Languages,
   LifeBuoy,
   MessageCircleQuestion,
   Palette,
-  Settings,
   Share2,
   Star,
   UserRound,
@@ -204,13 +205,19 @@ export const useAccountSections = ({
           icon: Bell,
           onPress: isAuthenticated
             ? onOpenNotifications
-            : () => router.push("/(root)/(auth)"),
+            : () => router.push("/"),
         },
         {
           id: "language",
           title: t("account.item.language"),
-          icon: Settings,
+          icon: Languages,
           onPress: onOpenLanguage,
+        },
+        {
+          id: "components",
+          title: t("nav.components"),
+          icon: LayoutGrid,
+          onPress: () => router.push("/features"),
         },
         ...(isAuthenticated
           ? [

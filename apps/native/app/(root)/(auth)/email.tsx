@@ -4,12 +4,12 @@ import { useState } from "react";
 import {
   Alert,
   Pressable,
-  ScrollView,
   Text,
   useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Button, Input, Label, Spinner, TextField } from "heroui-native";
 import { useEmailAuth } from "@/lib/betterAuth/email";
 import { useQuery } from "convex/react";
@@ -45,7 +45,7 @@ export default function EmailAuthScreen() {
     try {
       if (isSignIn) {
         await signIn(email.trim(), password);
-        router.replace("/(root)/(main)" as never);
+        router.replace("/home");
         return;
       }
 
@@ -55,7 +55,7 @@ export default function EmailAuthScreen() {
         name: name.trim(),
       });
       if (!requireEmailVerification) {
-        router.replace("/(root)/(main)" as never);
+        router.replace("/home");
         return;
       }
       router.push({
@@ -71,7 +71,7 @@ export default function EmailAuthScreen() {
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       className="flex-1 bg-background"
       contentContainerStyle={{
         paddingTop: insets.top + 24,
@@ -80,6 +80,8 @@ export default function EmailAuthScreen() {
         minHeight: height,
       }}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      bottomOffset={24}
     >
       <Pressable
         onPress={() => router.back()}
@@ -218,6 +220,6 @@ export default function EmailAuthScreen() {
           ) : null}
         </View>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }

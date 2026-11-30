@@ -1,4 +1,4 @@
-import { NativeTabs } from "expo-router/unstable-native-tabs";
+import { NativeTabs } from "expo-router/native-tabs";
 import { useThemeColor } from "heroui-native";
 import { Platform } from "react-native";
 import { useTranslation } from "@/hooks/use-translation";
@@ -6,73 +6,44 @@ import { useTranslation } from "@/hooks/use-translation";
 export default function TabsLayout() {
   const { t } = useTranslation();
   const accentColor = useThemeColor("accent");
-  const accentForeground = useThemeColor("accent-foreground");
   const mutedColor = useThemeColor("muted");
-  const backgroundColor = useThemeColor("background");
   const tabBackgroundColor = useThemeColor("surface");
   const borderColor = useThemeColor("border");
-  const selectedIconColor =
-    Platform.OS === "android" ? accentForeground : accentColor;
-
-  // Android: NativeTabs global iconColor.default is not propagated to per-screen
-  // standardAppearance. Pass per-trigger appearance to get theme-reactive inactive colors.
-  // const androidTabNativeProps =
-  //   Platform.OS === "android"
-  //     ? {
-  //         android: {
-  //           standardAppearance: {
-  //             tabBarBackgroundColor: tabBackgroundColor,
-  //             tabBarItemActiveIndicatorColor: accentColor,
-  //             tabBarItemActiveIndicatorEnabled: true,
-  //             normal: {
-  //               tabBarItemIconColor: mutedColor,
-  //               tabBarItemTitleFontColor: mutedColor,
-  //             },
-  //             selected: {
-  //               tabBarItemIconColor: selectedIconColor,
-  //               tabBarItemTitleFontColor: accentColor,
-  //             },
-  //           },
-  //         },
-  //       }
-  //     : undefined;
 
   return (
     <NativeTabs
       minimizeBehavior="onScrollDown"
+      sidebarAdaptable
       tintColor={accentColor}
-      iconColor={{ default: mutedColor, selected: selectedIconColor }}
+      iconColor={{ default: mutedColor, selected: accentColor }}
       labelStyle={{
         default: { color: mutedColor, fontSize: 11, fontWeight: "500" },
         selected: { color: accentColor, fontSize: 11, fontWeight: "600" },
       }}
       backgroundColor={tabBackgroundColor}
-      blurEffect="systemChromeMaterial"
       shadowColor={borderColor}
       indicatorColor={accentColor}
-      rippleColor={selectedIconColor}
-      // disableIndicator={true}
-      // {...androidTabNativeProps}
+      rippleColor={Platform.OS === "android" ? accentColor : undefined}
     >
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>{t("tabs.home")}</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="home">
+        <NativeTabs.Trigger.Label>{t("starter.tabs.home")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: "house", selected: "house.fill" }}
           md="home"
         />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="features">
+      <NativeTabs.Trigger name="uploads">
         <NativeTabs.Trigger.Label>
-          {t("tabs.features")}
+          {t("starter.tabs.uploads")}
         </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={{ default: "star", selected: "star.fill" }}
-          md="auto_awesome"
+          sf={{ default: "arrow.up.circle", selected: "arrow.up.circle.fill" }}
+          md="upload"
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="notifications">
         <NativeTabs.Trigger.Label>
-          {t("tabs.notifications")}
+          {t("starter.tabs.notifications")}
         </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: "bell", selected: "bell.fill" }}
@@ -80,9 +51,12 @@ export default function TabsLayout() {
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="account">
-        <NativeTabs.Trigger.Label>{t("tabs.account")}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t("starter.tabs.account")}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={{ default: "person", selected: "person.fill" }}
+          sf={{
+            default: "person.crop.circle",
+            selected: "person.crop.circle.fill",
+          }}
           md="person"
         />
       </NativeTabs.Trigger>

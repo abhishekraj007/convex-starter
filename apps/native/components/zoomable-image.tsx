@@ -6,9 +6,9 @@ import {
   ViewStyle,
   Modal,
   View,
-  StatusBar,
-  Dimensions,
+  useWindowDimensions,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Image, ImageSource, ImageContentPosition } from "expo-image";
 import {
   Zoomable,
@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { X } from "lucide-react-native";
 import { Button } from "heroui-native";
 import Animated, {
+  useReducedMotion,
   useSharedValue,
   useAnimatedStyle,
   withSpring,
@@ -25,8 +26,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { scheduleOnRN } from "react-native-worklets";
-
-const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
 interface ZoomableImageProps {
   source: ImageSource;
@@ -39,6 +38,7 @@ interface ZoomableImageProps {
   onLoad?: () => void;
   onError?: () => void;
   disabled?: boolean;
+  accessibilityLabel?: string;
 }
 
 /**
@@ -56,7 +56,10 @@ export function ZoomableImage({
   onLoad,
   onError,
   disabled = false,
+  accessibilityLabel = "Open image",
 }: ZoomableImageProps) {
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const reduceMotion = useReducedMotion();
   const [isViewerVisible, setIsViewerVisible] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
   const isZoomedRef = useRef(false);
@@ -74,10 +77,12 @@ export function ZoomableImage({
       isZoomedRef.current = false;
       setIsViewerVisible(true);
       requestAnimationFrame(() => {
-        opacity.value = withTiming(1, { duration: 200 });
+        opacity.value = reduceMotion
+          ? 1
+          : withTiming(1, { duration: 200 });
       });
     }
-  }, [disabled, translateY, opacity]);
+  }, [disabled, reduceMotion, translateY, opacity]);
 
   const closeModal = useCallback(() => {
     setIsViewerVisible(false);
@@ -86,10 +91,15 @@ export function ZoomableImage({
   }, []);
 
   const handleClose = useCallback(() => {
+    if (reduceMotion) {
+      closeModal();
+      return;
+    }
+
     opacity.value = withTiming(0, { duration: 200 }, () => {
       scheduleOnRN(closeModal);
     });
-  }, [opacity, closeModal]);
+  }, [closeModal, opacity, reduceMotion]);
 
   const updateZoomState = useCallback((zoomed: boolean) => {
     setIsZoomed(zoomed);
@@ -143,6 +153,9 @@ export function ZoomableImage({
         onPress={handlePress}
         style={containerStyle}
         disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityState={{ disabled }}
       >
         <Image
           source={source}
@@ -153,6 +166,8 @@ export function ZoomableImage({
           cachePolicy={cachePolicy}
           onLoad={onLoad}
           onError={onError}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
         />
       </Pressable>
 
@@ -164,7 +179,7 @@ export function ZoomableImage({
           statusBarTranslucent
           onRequestClose={handleClose}
         >
-          <StatusBar barStyle="light-content" backgroundColor="black" />
+          <StatusBar style="light" />
           <GestureDetector gesture={panGesture}>
             <Animated.View style={{ flex: 1 }}>
               <Animated.View
@@ -220,6 +235,7 @@ export function ZoomableImage({
                   variant="tertiary"
                   size="sm"
                   isIconOnly
+                  accessibilityLabel="Close image"
                   style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
                   onPress={handleClose}
                 >

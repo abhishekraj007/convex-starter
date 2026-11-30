@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import {
   Button,
   Input,
@@ -28,7 +29,7 @@ export default function VerifyOtpScreen() {
   const redirectTo =
     typeof params.redirectTo === "string"
       ? params.redirectTo
-      : "/(root)/(main)";
+      : "/home";
 
   const {
     isLoading,
@@ -81,7 +82,7 @@ export default function VerifyOtpScreen() {
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       className="flex-1 bg-background"
       contentContainerStyle={{
         paddingTop: insets.top + 24,
@@ -89,6 +90,8 @@ export default function VerifyOtpScreen() {
         paddingHorizontal: 24,
       }}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      bottomOffset={24}
     >
       <Pressable
         onPress={() => router.back()}
@@ -168,6 +171,6 @@ export default function VerifyOtpScreen() {
           </Pressable>
         </View>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }

@@ -1,15 +1,21 @@
 {
   "expo": {
-    "name": "convex-starter",
+    "name": "Convex Starter",
     "slug": "convex-starter",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "quotes",
     "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.noosperai.quotes"
+      "bundleIdentifier": "com.noosperai.quotes",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +24,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false,
+      "predictiveBackGestureEnabled": true,
       "package": "com.noosperai.quotes"
     },
     "web": {
@@ -39,7 +45,6 @@
           }
         }
       ],
-      "expo-font",
       [
         "expo-notifications",
         {
@@ -50,7 +55,6 @@
       "expo-image",
       "expo-localization",
       "expo-secure-store",
-      "expo-video",
       "expo-web-browser",
       [
         "expo-build-properties",
@@ -59,6 +63,13 @@
             "deploymentTarget": "16.4"
           }
         }
+      ],
+      [
+        "expo-updates",
+        {
+          "checkAutomatically": "ON_LOAD",
+          "fallbackToCacheTimeout": 0
+        }
       ]
     ],
     "experiments": {
@@ -66,9 +77,6 @@
       "reactCompiler": true
     },
     "extra": {
-      "react-native": {
-        "bridgeless": false
-      },
       "router": {},
       "eas": {
         "projectId": "10557409-a012-4b82-ae6c-a8c0cf6e970b"

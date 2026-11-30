@@ -6,15 +6,8 @@
 @import "./themes/mint.css";
 @import "./themes/sky.css";
 
-@theme {
-  --font-normal: "Inter_400Regular";
-  --font-medium: "Inter_500Medium";
-  --font-semibold: "Inter_600SemiBold";
-}
-
 @variant light {
   /* button theme */
-  --accent: oklch(0.65 0.25 270);
   --accent: oklch(0.65 0.25 123);
   --divider: var(--separator);
 }

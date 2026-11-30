@@ -33,7 +33,7 @@ export default function Landing() {
       return;
     }
 
-    router.replace("/(root)/(main)");
+    router.replace("/home");
   };
 
   const handleGoogleSignIn = async () => {
@@ -89,6 +89,8 @@ export default function Landing() {
         <Button
           variant="tertiary"
           size="sm"
+          accessibilityLabel={`Language: ${languageLabel}`}
+          accessibilityHint="Opens the language picker"
           onPress={() => setIsLanguageSheetOpen(true)}
           style={{
             position: "absolute",
@@ -106,6 +108,7 @@ export default function Landing() {
           variant="tertiary"
           size="sm"
           isIconOnly
+          accessibilityLabel={t("common.close")}
           onPress={handleClose}
           style={{
             position: "absolute",
@@ -126,7 +129,7 @@ export default function Landing() {
           style={{ paddingBottom: insets.bottom + 12 }}
         >
           <View className="flex-1 justify-end">
-            <Text className="font-extrabold text-6xl text-white/90">
+            <Text maxFontSizeMultiplier={1.8} className="font-extrabold text-6xl text-white/90">
               Convex Starter
             </Text>
             <Text className="text-white/80">{t("auth.signInDescription")}</Text>

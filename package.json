@@ -37,10 +37,11 @@
     "@babel/traverse--for-generate-function-map": "npm:@babel/traverse@^7.29.7",
     "turbo": "^2.11.13"
   },
+  "packageManager": "pnpm@10.14.0",
   "pnpm": {
     "overrides": {
-      "expo-constants": "~56.0.18"
+      "react": "19.3.0",
+      "react-dom": "19.3.0"
     }
-  },
-  "packageManager": "pnpm@10.14.0"
+  }
 }

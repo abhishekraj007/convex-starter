@@ -1,14 +1,15 @@
-import { useAppTheme } from "@/contexts/app-theme-context";
-import { BottomSheet, Button, Separator, useThemeColor } from "heroui-native";
-import { Moon, Sun } from "lucide-react-native";
+import { BottomSheet, Button, useThemeColor } from "heroui-native";
 import { Pressable, Text, View } from "react-native";
+import { useAppTheme, type ThemeName } from "@/contexts/app-theme-context";
+import { useBottomSheetController } from "@/hooks/use-bottom-sheet";
 import { useTranslation } from "@/hooks/use-translation";
+import { haptics } from "@/lib/haptics";
 
 type ThemeOption = {
   id: string;
   name: string;
-  lightVariant: string;
-  darkVariant: string;
+  lightVariant: ThemeName;
+  darkVariant: ThemeName;
   colors: { primary: string; secondary: string; tertiary: string };
 };
 
@@ -69,68 +70,104 @@ export const AccountAppearanceSheet = ({
   onOpenChange,
 }: AccountAppearanceSheetProps) => {
   const { t } = useTranslation();
-  const { currentTheme, toggleTheme, isLight, setTheme } = useAppTheme();
+  const {
+    currentTheme,
+    resolvedTheme,
+    isLight,
+    isSystemTheme,
+    setTheme,
+  } = useAppTheme();
+  const { ref, onDidDismiss } = useBottomSheetController({
+    isOpen,
+    onOpenChange,
+  });
 
   const getCurrentThemeId = () => {
-    if (currentTheme === "light" || currentTheme === "dark") return "default";
     if (currentTheme.startsWith("lavender")) return "lavender";
     if (currentTheme.startsWith("mint")) return "mint";
     if (currentTheme.startsWith("sky")) return "sky";
     return "default";
   };
 
-  const handleThemeSelect = async (theme: ThemeOption) => {
-    const variant = isLight ? theme.lightVariant : theme.darkVariant;
-    await setTheme(variant as Parameters<typeof setTheme>[0]);
+  const handleThemeMode = async (mode: ThemeName) => {
+    haptics.selection();
+    await setTheme(mode);
   };
 
-  return (
-    <BottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
-      <BottomSheet.Portal>
-        <BottomSheet.Overlay />
-        <BottomSheet.Content snapPoints={["72%"]} handleComponent={null}>
-          <View className="gap-4 py-4">
-            <View className="gap-2">
-              <Text className="text-sm font-medium text-muted">
-                {t("appearance.theme")}
-              </Text>
-              <Button
-                variant="primary"
-                onPress={() => {
-                  void toggleTheme();
-                }}
-              >
-                {isLight ? (
-                  <Sun size={18} color="white" />
-                ) : (
-                  <Moon size={18} color="white" />
-                )}
-                <Text className="text-white font-medium">
-                  {isLight ? t("appearance.light") : t("appearance.dark")}
-                </Text>
-              </Button>
-            </View>
+  const handleThemeSelect = async (theme: ThemeOption) => {
+    haptics.selection();
+    const variant = isLight ? theme.lightVariant : theme.darkVariant;
+    await setTheme(variant);
+  };
 
-            <View className="gap-2">
-              <Text className="text-sm font-medium text-muted">
-                {t("appearance.color")}
-              </Text>
-              <View className="px-12 py-4 bg-overlay flex-row justify-between gap-3">
-                {availableThemes.map((theme) => (
-                  <ThemeOptionButton
-                    key={theme.id}
-                    theme={theme}
-                    isActive={getCurrentThemeId() === theme.id}
-                    onPress={() => {
-                      void handleThemeSelect(theme);
-                    }}
-                  />
-                ))}
-              </View>
+  const modeOptions: Array<{ id: ThemeName; label: string }> = [
+    { id: "system", label: t("starter.appearance.system") },
+    { id: "light", label: t("appearance.light") },
+    { id: "dark", label: t("appearance.dark") },
+  ];
+
+  return (
+    <BottomSheet ref={ref} detents={["auto"]} onDidDismiss={onDidDismiss}>
+      <BottomSheet.Content>
+        <BottomSheet.Header className="flex-row items-start justify-between gap-3">
+          <View className="flex-1 gap-1">
+            <BottomSheet.Title maxFontSizeMultiplier={2}>{t("account.item.appearance")}</BottomSheet.Title>
+            <BottomSheet.Description>
+              {t("starter.appearance.description")}
+            </BottomSheet.Description>
+          </View>
+          <BottomSheet.Close accessibilityLabel={t("common.close")} />
+        </BottomSheet.Header>
+
+        <BottomSheet.Body className="gap-5">
+          <View className="gap-2">
+            <Text
+              accessibilityRole="header"
+              className="text-sm font-medium text-muted"
+            >
+              {t("appearance.theme")}
+            </Text>
+            <View className="flex-row gap-2">
+              {modeOptions.map((option) => {
+                const isSelected = isSystemTheme
+                  ? option.id === "system"
+                  : option.id === resolvedTheme;
+
+                return (
+                  <Button
+                    key={option.id}
+                    variant={isSelected ? "primary" : "secondary"}
+                    className="flex-1"
+                    accessibilityState={{ selected: isSelected }}
+                    onPress={() => void handleThemeMode(option.id)}
+                  >
+                    <Button.Label>{option.label}</Button.Label>
+                  </Button>
+                );
+              })}
             </View>
           </View>
-        </BottomSheet.Content>
-      </BottomSheet.Portal>
+
+          <View className="gap-2">
+            <Text
+              accessibilityRole="header"
+              className="text-sm font-medium text-muted"
+            >
+              {t("appearance.color")}
+            </Text>
+            <View className="flex-row justify-between gap-3 py-2">
+              {availableThemes.map((theme) => (
+                <ThemeOptionButton
+                  key={theme.id}
+                  theme={theme}
+                  isActive={getCurrentThemeId() === theme.id}
+                  onPress={() => void handleThemeSelect(theme)}
+                />
+              ))}
+            </View>
+          </View>
+        </BottomSheet.Body>
+      </BottomSheet.Content>
     </BottomSheet>
   );
 };
@@ -147,7 +184,13 @@ const ThemeOptionButton = ({
   const accent = useThemeColor("accent");
 
   return (
-    <Pressable onPress={onPress} className="items-center">
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityLabel={theme.name}
+      accessibilityState={{ selected: isActive }}
+      className="items-center"
+    >
       <View className="items-center gap-2">
         <View style={{ position: "relative", padding: 5 }}>
           {isActive ? (
