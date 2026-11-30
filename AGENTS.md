@@ -68,4 +68,6 @@ Expo's official skills are installed in `.agents/skills`: `expo-overview`, `expo
 | Design tokens | Theme folder / tokens | Uniwind theme files plus HeroUI component conventions. Do not hardcode colors, spacing, or font sizes in screens. |
 | Toggles | `@expo/ui` `Switch` | Use the shared `ExpoSwitch` wrapper. HeroUI switches are no longer used. |
 
+- Settings/list screens use the HeroUI `ListGroup` pattern: small uppercase section headers, grouped rows, and hairlines. Never render list rows as `Button`s, pills, or individual cards.
+
 For a brand-new greenfield Expo app outside this starter, follow Expo's `expo-overview` → `expo-ui`/`expo-native-ui` → `expo-design-system` defaults. This exception exists only because this repo already ships a complete HeroUI/Uniwind design system; adding a second one would be design-system drift.

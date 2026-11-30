@@ -1,4 +1,5 @@
-import { Separator, Surface } from "heroui-native";
+import { ListGroup, Separator } from "heroui-native";
+import React from "react";
 import { Text, View } from "react-native";
 
 type AccountSectionCardProps = {
@@ -12,21 +13,29 @@ export const AccountSectionCard = ({
   description,
   children,
 }: AccountSectionCardProps) => {
+  const items = React.Children.toArray(children);
+
   return (
-    <Surface className="p-4 gap-3">
-      <View>
-        <Text
-          accessibilityRole="header"
-          className="text-lg font-semibold text-foreground"
-        >
-          {title}
-        </Text>
-        {description && (
-          <Text className="text-xs text-muted">{description}</Text>
-        )}
-      </View>
-      <Separator />
-      <View className="gap-2">{children}</View>
-    </Surface>
+    <View className="gap-2">
+      <Text
+        accessibilityRole="header"
+        className="px-4 text-xs font-semibold uppercase tracking-wide text-muted"
+      >
+        {title}
+      </Text>
+
+      <ListGroup variant="secondary">
+        {items.map((child, index) => (
+          <React.Fragment key={index}>
+            {index > 0 ? <Separator className="mx-4" /> : null}
+            {child}
+          </React.Fragment>
+        ))}
+      </ListGroup>
+
+      {description ? (
+        <Text className="px-4 text-xs leading-5 text-muted">{description}</Text>
+      ) : null}
+    </View>
   );
 };

@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { Alert, Linking, Text, View } from "react-native";
-import { Button, CloseButton, Separator, Spinner } from "heroui-native";
+import {
+  ListGroup,
+  Separator,
+  Spinner,
+} from "heroui-native";
+import { ExpoBottomSheet } from "@/components/expo-bottom-sheet";
+import { ExpoSwitch } from "@/components/expo-switch";
 import { useNotificationSettings } from "@/hooks/useNotificationSettings";
 import { useTranslation } from "@/hooks/use-translation";
 import { haptics } from "@/lib/haptics";
-import { ExpoBottomSheet } from "@/components/expo-bottom-sheet";
-import { ExpoSwitch } from "@/components/expo-switch";
 
 type AccountNotificationSheetProps = {
   isOpen: boolean;
@@ -96,71 +100,58 @@ export const AccountNotificationSheet = ({
         : t("settings.notificationsDescription");
 
   return (
-    <ExpoBottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1 gap-1">
-          <Text
-            accessibilityRole="header"
-            maxFontSizeMultiplier={2}
-            className="text-2xl font-semibold text-foreground"
-          >
-            {t("account.item.notifications")}
-          </Text>
-          <Text className="text-sm text-muted">
-            {t("settings.notificationsDescription")}
-          </Text>
-        </View>
-        <CloseButton
-          accessibilityLabel={t("common.close")}
-          onPress={() => onOpenChange(false)}
-        />
-      </View>
-
-      <View className="mt-5 gap-4">
-          <View className="rounded-3xl bg-overlay p-4">
-            <View className="flex-row items-center justify-between gap-4">
-              <View className="flex-1 gap-1">
-                <Text className="text-base font-medium text-foreground">
-                  {t("notifications.enable")}
-                </Text>
-                <Text className="text-sm leading-5 text-muted">
-                  {statusDescription}
-                </Text>
-              </View>
-
-              <View className="flex-row items-center gap-2">
-                {isRequesting ? <Spinner size="sm" /> : null}
-                <ExpoSwitch
-                  value={isEnabled}
-                  onValueChange={(selected) => {
-                    void handleToggle(selected);
-                  }}
-                  disabled={isRequesting}
-                  accessibilityLabel={t("notifications.enable")}
-                />
-              </View>
+    <ExpoBottomSheet
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      title={t("account.item.notifications")}
+      description={t("settings.notificationsDescription")}
+      snapPoints={[{ fraction: 0.42 }]}
+    >
+      <ListGroup variant="transparent">
+        <ListGroup.Item>
+          <ListGroup.ItemContent>
+            <ListGroup.ItemTitle>
+              {t("notifications.enable")}
+            </ListGroup.ItemTitle>
+            <ListGroup.ItemDescription>
+              {statusDescription}
+            </ListGroup.ItemDescription>
+          </ListGroup.ItemContent>
+          <ListGroup.ItemSuffix>
+            <View className="flex-row items-center gap-2">
+              {isRequesting ? <Spinner size="sm" /> : null}
+              <ExpoSwitch
+                value={isEnabled}
+                onValueChange={(selected) => {
+                  void handleToggle(selected);
+                }}
+                disabled={isRequesting}
+                accessibilityLabel={t("notifications.enable")}
+              />
             </View>
-          </View>
+          </ListGroup.ItemSuffix>
+        </ListGroup.Item>
 
-          {hasPermission === false ? (
-            <>
-              <Separator />
-              <View className="gap-3">
-                <Text className="text-sm leading-5 text-muted">
+        {hasPermission === false ? (
+          <>
+            <Separator className="mx-4" />
+            <ListGroup.Item
+              accessibilityRole="button"
+              onPress={() => {
+                void Linking.openSettings();
+              }}
+            >
+              <ListGroup.ItemContent>
+                <ListGroup.ItemTitle>{t("nav.settings")}</ListGroup.ItemTitle>
+                <ListGroup.ItemDescription>
                   {t("notifications.permissionDeniedDescription")}
-                </Text>
-                <Button
-                  variant="secondary"
-                  onPress={() => {
-                    void Linking.openSettings();
-                  }}
-                >
-                  <Button.Label>{t("nav.settings")}</Button.Label>
-                </Button>
-              </View>
-            </>
-          ) : null}
-      </View>
+                </ListGroup.ItemDescription>
+              </ListGroup.ItemContent>
+              <ListGroup.ItemSuffix />
+            </ListGroup.Item>
+          </>
+        ) : null}
+      </ListGroup>
     </ExpoBottomSheet>
   );
 };

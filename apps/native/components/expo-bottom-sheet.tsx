@@ -1,12 +1,27 @@
 import { BottomSheet, Host, RNHostView } from "@expo/ui";
-import { useThemeColor } from "heroui-native";
+import { CloseButton, useThemeColor } from "heroui-native";
+import { useTranslation } from "@/hooks/use-translation";
 import type { ReactNode } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+type SnapPoint =
+  | "half"
+  | "full"
+  | { fraction: number }
+  | { height: number };
 
 type ExpoBottomSheetProps = {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  title: string;
+  description?: string;
+  snapPoints?: SnapPoint[];
   children: ReactNode;
 };
 
@@ -17,9 +32,13 @@ type ExpoBottomSheetProps = {
 export function ExpoBottomSheet({
   isOpen,
   onOpenChange,
+  title,
+  description,
+  snapPoints = [{ fraction: 0.55 }],
   children,
 }: ExpoBottomSheetProps) {
   const overlay = useThemeColor("overlay");
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const contentWidth = Math.min(width - 40, 520);
@@ -31,6 +50,7 @@ export function ExpoBottomSheet({
         onDismiss={() => onOpenChange(false)}
         containerColor={overlay}
         contentPadding={0}
+        snapPoints={snapPoints}
         showDragIndicator
       >
         <RNHostView
@@ -45,7 +65,28 @@ export function ExpoBottomSheet({
               paddingBottom: insets.bottom + 24,
             }}
           >
-            {children}
+            <View className="flex-row items-start justify-between gap-3">
+              <View className="flex-1 gap-1">
+                <Text
+                  accessibilityRole="header"
+                  maxFontSizeMultiplier={2}
+                  className="text-2xl font-semibold text-foreground"
+                >
+                  {title}
+                </Text>
+                {description ? (
+                  <Text className="text-sm leading-5 text-muted">
+                    {description}
+                  </Text>
+                ) : null}
+              </View>
+              <CloseButton
+                accessibilityLabel={t("common.close")}
+                onPress={() => onOpenChange(false)}
+              />
+            </View>
+
+            <View className="mt-5 gap-4">{children}</View>
           </View>
         </RNHostView>
       </BottomSheet>

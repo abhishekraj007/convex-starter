@@ -1,5 +1,6 @@
-import { CloseButton, RadioGroup } from "heroui-native";
-import { Text, View } from "react-native";
+import { Check } from "lucide-react-native";
+import { Fragment } from "react";
+import { ListGroup, Separator, useThemeColor } from "heroui-native";
 import { ExpoBottomSheet } from "@/components/expo-bottom-sheet";
 import { useTranslation } from "@/hooks/use-translation";
 import { haptics } from "@/lib/haptics";
@@ -11,44 +12,48 @@ type LanguageSheetProps = {
 
 export const LanguageSheet = ({ isOpen, onOpenChange }: LanguageSheetProps) => {
   const { t, language, setLanguage, supportedLanguages } = useTranslation();
+  const accent = useThemeColor("accent");
 
   return (
-    <ExpoBottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1 gap-1">
-          <Text
-            accessibilityRole="header"
-            maxFontSizeMultiplier={2}
-            className="text-2xl font-semibold text-foreground"
-          >
-            {t("account.sheet.title")}
-          </Text>
-          <Text className="text-sm text-muted">
-            {t("account.sheet.subtitle")}
-          </Text>
-        </View>
-        <CloseButton
-          accessibilityLabel={t("common.close")}
-          onPress={() => onOpenChange(false)}
-        />
-      </View>
+    <ExpoBottomSheet
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      title={t("account.sheet.title")}
+      description={t("account.sheet.subtitle")}
+      snapPoints={[{ fraction: 0.4 }]}
+    >
+      <ListGroup variant="transparent">
+        {supportedLanguages.map((item, index) => {
+          const isSelected = item.code === language;
 
-      <View className="mt-5">
-        <RadioGroup
-          value={language}
-          onValueChange={(value) => {
-            haptics.selection();
-            void setLanguage(value as typeof language);
-          }}
-          className="gap-3"
-        >
-          {supportedLanguages.map((item) => (
-            <RadioGroup.Item key={item.code} value={item.code}>
-              {item.label}
-            </RadioGroup.Item>
-          ))}
-        </RadioGroup>
-      </View>
+          return (
+            <Fragment key={item.code}>
+              {index > 0 ? <Separator className="mx-4" /> : null}
+              <ListGroup.Item
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
+                onPress={() => {
+                  haptics.selection();
+                  void setLanguage(item.code);
+                }}
+              >
+                <ListGroup.ItemContent>
+                  <ListGroup.ItemTitle
+                    className={isSelected ? "text-accent" : undefined}
+                  >
+                    {item.label}
+                  </ListGroup.ItemTitle>
+                </ListGroup.ItemContent>
+                {isSelected ? (
+                  <ListGroup.ItemSuffix>
+                    <Check size={18} color={accent} />
+                  </ListGroup.ItemSuffix>
+                ) : null}
+              </ListGroup.Item>
+            </Fragment>
+          );
+        })}
+      </ListGroup>
     </ExpoBottomSheet>
   );
 };

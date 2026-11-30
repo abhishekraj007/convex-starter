@@ -1,17 +1,10 @@
 import { Fragment, useState } from "react";
 import { Alert, ScrollView, Text, View } from "react-native";
-import {
-  Button,
-  Separator,
-  Spinner,
-  Surface,
-  useThemeColor,
-} from "heroui-native";
+import { ListGroup, Separator, Spinner } from "heroui-native";
 import { api, useQuery } from "@convex-starter/backend";
 import { useConvexAuth } from "convex/react";
 import * as Application from "expo-application";
 import { useRouter } from "expo-router";
-import { LogOut } from "lucide-react-native";
 import {
   AccountActionsSheet,
   AccountAppearanceSheet,
@@ -33,7 +26,6 @@ import { haptics, setHapticsEnabled, useHapticsEnabled } from "@/lib/haptics";
 export default function AccountScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const mutedColor = useThemeColor("muted");
   const { isAuthenticated, isLoading: isAuthLoading } = useConvexAuth();
   const { presentPaywall, logOutPurchases, resumePurchasesIdentity } =
     usePurchases();
@@ -191,49 +183,57 @@ export default function AccountScreen() {
           <AccountGuestSummary onLogin={() => router.push("/")} />
         )}
 
-        <Surface className="gap-4 rounded-3xl p-4">
+        <View className="gap-2">
           <Text
             accessibilityRole="header"
-            className="text-lg font-semibold text-foreground"
+            className="px-4 text-xs font-semibold uppercase tracking-wide text-muted"
           >
             {t("starter.account.preferences")}
           </Text>
 
-          <View className="flex-row items-center justify-between gap-4">
-            <View className="flex-1 gap-1">
-              <Text className="text-base font-medium text-foreground">
-                {t("starter.account.haptics")}
-              </Text>
-              <Text className="text-sm leading-5 text-muted">
-                {t("starter.account.hapticsDescription")}
-              </Text>
-            </View>
-            <ExpoSwitch
-              value={isHapticsEnabled}
-              onValueChange={(selected) => {
-                setHapticsEnabled(selected);
-                if (selected) {
-                  haptics.success();
-                }
-              }}
-              accessibilityLabel={t("starter.account.haptics")}
-            />
-          </View>
+          <ListGroup variant="secondary">
+            <ListGroup.Item>
+              <ListGroup.ItemContent>
+                <ListGroup.ItemTitle>
+                  {t("starter.account.haptics")}
+                </ListGroup.ItemTitle>
+                <ListGroup.ItemDescription>
+                  {t("starter.account.hapticsDescription")}
+                </ListGroup.ItemDescription>
+              </ListGroup.ItemContent>
+              <ListGroup.ItemSuffix>
+                <ExpoSwitch
+                  value={isHapticsEnabled}
+                  onValueChange={(selected) => {
+                    setHapticsEnabled(selected);
+                    if (selected) {
+                      haptics.success();
+                    }
+                  }}
+                  accessibilityLabel={t("starter.account.haptics")}
+                />
+              </ListGroup.ItemSuffix>
+            </ListGroup.Item>
 
-          <Separator />
+            <Separator className="mx-4" />
 
-          <View className="flex-row items-center justify-between gap-4">
-            <Text className="text-sm text-muted">
-              {t("starter.account.version")}
-            </Text>
-            <Text
-              selectable
-              className="text-sm font-medium text-foreground"
-            >
-              {build ? `${version} (${build})` : version}
-            </Text>
-          </View>
-        </Surface>
+            <ListGroup.Item>
+              <ListGroup.ItemContent>
+                <ListGroup.ItemTitle>
+                  {t("starter.account.version")}
+                </ListGroup.ItemTitle>
+              </ListGroup.ItemContent>
+              <ListGroup.ItemSuffix>
+                <Text
+                  selectable
+                  className="text-sm text-muted"
+                >
+                  {build ? `${version} (${build})` : version}
+                </Text>
+              </ListGroup.ItemSuffix>
+            </ListGroup.Item>
+          </ListGroup>
+        </View>
 
         {sections.map((section) => (
           <AccountSectionCard
@@ -255,36 +255,38 @@ export default function AccountScreen() {
         ))}
 
         {isAuthenticated ? (
-          <Button
-            variant="tertiary"
-            isDisabled={isSigningOut}
-            accessibilityLabel={t("account.actions.signOut")}
-            onPress={() => {
-              Alert.alert(t("alerts.signOutTitle"), t("alerts.signOutBody"), [
-                { text: t("alerts.cancel"), style: "cancel" },
-                {
-                  text: t("account.actions.signOut"),
-                  style: "destructive",
-                  onPress: () => {
-                    void handleSignOut();
+          <ListGroup variant="secondary">
+            <ListGroup.Item
+              accessibilityRole="button"
+              accessibilityLabel={t("account.actions.signOut")}
+              disabled={isSigningOut}
+              onPress={() => {
+                Alert.alert(t("alerts.signOutTitle"), t("alerts.signOutBody"), [
+                  { text: t("alerts.cancel"), style: "cancel" },
+                  {
+                    text: t("account.actions.signOut"),
+                    style: "destructive",
+                    onPress: () => {
+                      void handleSignOut();
+                    },
                   },
-                },
-              ]);
-            }}
-          >
-            <View className="w-full flex-row items-center justify-center gap-3">
+                ]);
+              }}
+            >
+              <ListGroup.ItemContent className="items-center">
+                <ListGroup.ItemTitle className="text-center text-danger">
+                  {isSigningOut
+                    ? t("account.actions.signingOut")
+                    : t("account.actions.signOut")}
+                </ListGroup.ItemTitle>
+              </ListGroup.ItemContent>
               {isSigningOut ? (
-                <Spinner size="sm" />
-              ) : (
-                <LogOut size={18} color={mutedColor} />
-              )}
-              <Text className="text-base font-medium text-foreground">
-                {isSigningOut
-                  ? t("account.actions.signingOut")
-                  : t("account.actions.signOut")}
-              </Text>
-            </View>
-          </Button>
+                <ListGroup.ItemSuffix>
+                  <Spinner size="sm" />
+                </ListGroup.ItemSuffix>
+              ) : null}
+            </ListGroup.Item>
+          </ListGroup>
         ) : null}
       </ScrollView>
 

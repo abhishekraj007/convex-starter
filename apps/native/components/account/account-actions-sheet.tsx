@@ -1,8 +1,7 @@
-import { Button, CloseButton, Separator } from "heroui-native";
-import { Trash2 } from "lucide-react-native";
+import { ListGroup, Spinner, useThemeColor } from "heroui-native";
 import { Text, View } from "react-native";
-import { useTranslation } from "@/hooks/use-translation";
 import { ExpoBottomSheet } from "@/components/expo-bottom-sheet";
+import { useTranslation } from "@/hooks/use-translation";
 
 type AccountActionsSheetProps = {
   isOpen: boolean;
@@ -22,66 +21,72 @@ export const AccountActionsSheet = ({
   onDeleteAccount,
 }: AccountActionsSheetProps) => {
   const { t } = useTranslation();
-  return (
-    <ExpoBottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1 gap-1">
-          <Text
-            accessibilityRole="header"
-            maxFontSizeMultiplier={2}
-            className="text-2xl font-semibold text-foreground"
-          >
-            {t("account.actions.title")}
-          </Text>
-          <Text className="text-sm text-muted">
-            {t("starter.account.actionsDescription")}
-          </Text>
-        </View>
-        <CloseButton
-          accessibilityLabel={t("common.close")}
-          onPress={() => onOpenChange(false)}
-        />
-      </View>
+  const danger = useThemeColor("danger");
 
-      <View className="mt-5 gap-4">
-          <Button
-            variant="secondary"
-            isDisabled={isClearingCache || isDeletingUser}
+  return (
+    <ExpoBottomSheet
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      title={t("account.actions.title")}
+      description={t("starter.account.actionsDescription")}
+      snapPoints={[{ fraction: 0.42 }]}
+    >
+      <View className="gap-2">
+        <Text className="px-4 text-xs font-semibold uppercase tracking-wide text-muted">
+          {t("account.actions.clearCache")}
+        </Text>
+        <ListGroup variant="transparent">
+          <ListGroup.Item
+            accessibilityRole="button"
+            disabled={isClearingCache || isDeletingUser}
             onPress={onClearCache}
           >
-            <Text className="text-base font-medium text-foreground">
-              {isClearingCache
-                ? t("account.actions.clearingCache")
-                : t("account.actions.clearCache")}
-            </Text>
-          </Button>
+            <ListGroup.ItemContent>
+              <ListGroup.ItemTitle>
+                {isClearingCache
+                  ? t("account.actions.clearingCache")
+                  : t("account.actions.clearCache")}
+              </ListGroup.ItemTitle>
+              <ListGroup.ItemDescription>
+                {t("alerts.clearCacheBody")}
+              </ListGroup.ItemDescription>
+            </ListGroup.ItemContent>
+            <ListGroup.ItemSuffix>
+              {isClearingCache ? <Spinner size="sm" /> : null}
+            </ListGroup.ItemSuffix>
+          </ListGroup.Item>
+        </ListGroup>
+      </View>
 
-          <Separator />
-
-          <View className="gap-2">
-            <Text
-              accessibilityRole="header"
-              className="text-lg font-semibold text-danger"
-            >
-              {t("account.actions.dangerTitle")}
-            </Text>
-            <Text className="text-sm leading-5 text-muted">
-              {t("account.actions.dangerDescription")}
-            </Text>
-            <Button
-              className="mt-1"
-              variant="danger"
-              isDisabled={isDeletingUser}
-              onPress={onDeleteAccount}
-            >
-              <Trash2 size={18} color="white" />
-              <Button.Label>
+      <View className="gap-2">
+        <Text className="px-4 text-xs font-semibold uppercase tracking-wide text-danger">
+          {t("account.actions.dangerTitle")}
+        </Text>
+        <ListGroup variant="transparent">
+          <ListGroup.Item
+            accessibilityRole="button"
+            disabled={isDeletingUser}
+            onPress={onDeleteAccount}
+          >
+            <ListGroup.ItemContent>
+              <ListGroup.ItemTitle className="text-danger">
                 {isDeletingUser
                   ? t("account.actions.deleting")
                   : t("account.actions.delete")}
-              </Button.Label>
-            </Button>
-          </View>
+              </ListGroup.ItemTitle>
+              <ListGroup.ItemDescription>
+                {t("account.actions.dangerDescription")}
+              </ListGroup.ItemDescription>
+            </ListGroup.ItemContent>
+            {isDeletingUser ? (
+              <ListGroup.ItemSuffix>
+                <Spinner size="sm" />
+              </ListGroup.ItemSuffix>
+            ) : (
+              <ListGroup.ItemSuffix iconProps={{ color: danger }} />
+            )}
+          </ListGroup.Item>
+        </ListGroup>
       </View>
     </ExpoBottomSheet>
   );

@@ -1,9 +1,15 @@
-import { Button, CloseButton, useThemeColor } from "heroui-native";
-import { Pressable, Text, View } from "react-native";
+import { Check } from "lucide-react-native";
+import { Fragment } from "react";
+import {
+  ListGroup,
+  Separator,
+  useThemeColor,
+} from "heroui-native";
+import { Text, View } from "react-native";
+import { ExpoBottomSheet } from "@/components/expo-bottom-sheet";
 import { useAppTheme, type ThemeName } from "@/contexts/app-theme-context";
 import { useTranslation } from "@/hooks/use-translation";
 import { haptics } from "@/lib/haptics";
-import { ExpoBottomSheet } from "@/components/expo-bottom-sheet";
 
 type ThemeOption = {
   id: string;
@@ -70,13 +76,10 @@ export const AccountAppearanceSheet = ({
   onOpenChange,
 }: AccountAppearanceSheetProps) => {
   const { t } = useTranslation();
-  const {
-    currentTheme,
-    resolvedTheme,
-    isLight,
-    isSystemTheme,
-    setTheme,
-  } = useAppTheme();
+  const { currentTheme, resolvedTheme, isLight, isSystemTheme, setTheme } =
+    useAppTheme();
+  const accent = useThemeColor("accent");
+
   const getCurrentThemeId = () => {
     if (currentTheme.startsWith("lavender")) return "lavender";
     if (currentTheme.startsWith("mint")) return "mint";
@@ -102,154 +105,123 @@ export const AccountAppearanceSheet = ({
   ];
 
   return (
-    <ExpoBottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1 gap-1">
-          <Text
-            accessibilityRole="header"
-            maxFontSizeMultiplier={2}
-            className="text-2xl font-semibold text-foreground"
-          >
-            {t("account.item.appearance")}
-          </Text>
-          <Text className="text-sm text-muted">
-            {t("starter.appearance.description")}
-          </Text>
-        </View>
-        <CloseButton
-          accessibilityLabel={t("common.close")}
-          onPress={() => onOpenChange(false)}
-        />
+    <ExpoBottomSheet
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      title={t("account.item.appearance")}
+      description={t("starter.appearance.description")}
+      snapPoints={[{ fraction: 0.7 }]}
+    >
+      <View className="gap-2">
+        <Text className="px-4 text-xs font-semibold uppercase tracking-wide text-muted">
+          {t("appearance.theme")}
+        </Text>
+        <ListGroup variant="transparent">
+          {modeOptions.map((option, index) => {
+            const isSelected = isSystemTheme
+              ? option.id === "system"
+              : option.id === resolvedTheme;
+
+            return (
+              <Fragment key={option.id}>
+                {index > 0 ? <Separator className="mx-4" /> : null}
+                <ListGroup.Item
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                  onPress={() => void handleThemeMode(option.id)}
+                >
+                  <ListGroup.ItemContent>
+                    <ListGroup.ItemTitle
+                      className={isSelected ? "text-accent" : undefined}
+                    >
+                      {option.label}
+                    </ListGroup.ItemTitle>
+                  </ListGroup.ItemContent>
+                  {isSelected ? (
+                    <ListGroup.ItemSuffix>
+                      <Check size={18} color={accent} />
+                    </ListGroup.ItemSuffix>
+                  ) : null}
+                </ListGroup.Item>
+              </Fragment>
+            );
+          })}
+        </ListGroup>
       </View>
 
-      <View className="mt-5 gap-5">
-          <View className="gap-2">
-            <Text
-              accessibilityRole="header"
-              className="text-sm font-medium text-muted"
-            >
-              {t("appearance.theme")}
-            </Text>
-            <View className="flex-row gap-2">
-              {modeOptions.map((option) => {
-                const isSelected = isSystemTheme
-                  ? option.id === "system"
-                  : option.id === resolvedTheme;
+      <View className="gap-2">
+        <Text className="px-4 text-xs font-semibold uppercase tracking-wide text-muted">
+          {t("appearance.color")}
+        </Text>
+        <ListGroup variant="transparent">
+          {availableThemes.map((theme, index) => {
+            const isSelected = getCurrentThemeId() === theme.id;
 
-                return (
-                  <Button
-                    key={option.id}
-                    variant={isSelected ? "primary" : "secondary"}
-                    className="flex-1"
-                    accessibilityState={{ selected: isSelected }}
-                    onPress={() => void handleThemeMode(option.id)}
-                  >
-                    <Button.Label>{option.label}</Button.Label>
-                  </Button>
-                );
-              })}
-            </View>
-          </View>
-
-          <View className="gap-2">
-            <Text
-              accessibilityRole="header"
-              className="text-sm font-medium text-muted"
-            >
-              {t("appearance.color")}
-            </Text>
-            <View className="flex-row justify-between gap-3 py-2">
-              {availableThemes.map((theme) => (
-                <ThemeOptionButton
-                  key={theme.id}
-                  theme={theme}
-                  isActive={getCurrentThemeId() === theme.id}
+            return (
+              <Fragment key={theme.id}>
+                {index > 0 ? <Separator className="mx-4" /> : null}
+                <ListGroup.Item
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   onPress={() => void handleThemeSelect(theme)}
-                />
-              ))}
-            </View>
-          </View>
+                >
+                  <ListGroup.ItemPrefix>
+                    <View
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: 12,
+                        overflow: "hidden",
+                        position: "relative",
+                      }}
+                    >
+                      <View
+                        style={{
+                          position: "absolute",
+                          width: "100%",
+                          height: "100%",
+                          backgroundColor: theme.colors.primary,
+                        }}
+                      />
+                      <View
+                        style={{
+                          position: "absolute",
+                          width: "100%",
+                          height: "50%",
+                          bottom: 0,
+                          backgroundColor: theme.colors.secondary,
+                        }}
+                      />
+                      <View
+                        style={{
+                          position: "absolute",
+                          width: "50%",
+                          height: "50%",
+                          right: 0,
+                          bottom: 0,
+                          backgroundColor: theme.colors.tertiary,
+                        }}
+                      />
+                    </View>
+                  </ListGroup.ItemPrefix>
+                  <ListGroup.ItemContent>
+                    <ListGroup.ItemTitle
+                      className={isSelected ? "text-accent" : undefined}
+                    >
+                      {theme.name}
+                    </ListGroup.ItemTitle>
+                  </ListGroup.ItemContent>
+                  {isSelected ? (
+                    <ListGroup.ItemSuffix>
+                      <Check size={18} color={accent} />
+                    </ListGroup.ItemSuffix>
+                  ) : null}
+                </ListGroup.Item>
+              </Fragment>
+            );
+          })}
+        </ListGroup>
       </View>
     </ExpoBottomSheet>
-  );
-};
-
-const ThemeOptionButton = ({
-  theme,
-  isActive,
-  onPress,
-}: {
-  theme: ThemeOption;
-  isActive: boolean;
-  onPress: () => void;
-}) => {
-  const accent = useThemeColor("accent");
-
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityLabel={theme.name}
-      accessibilityState={{ selected: isActive }}
-      className="items-center"
-    >
-      <View className="items-center gap-2">
-        <View style={{ position: "relative", padding: 5 }}>
-          {isActive ? (
-            <View
-              style={{
-                position: "absolute",
-                width: 60,
-                height: 60,
-                borderRadius: 30,
-                borderWidth: 3,
-                borderColor: accent,
-                top: 0,
-                left: 0,
-              }}
-            />
-          ) : null}
-
-          <View
-            style={{
-              width: 50,
-              height: 50,
-              borderRadius: 25,
-              overflow: "hidden",
-              position: "relative",
-            }}
-          >
-            <View
-              style={{
-                position: "absolute",
-                width: "100%",
-                height: "100%",
-                backgroundColor: theme.colors.primary,
-              }}
-            />
-            <View
-              style={{
-                position: "absolute",
-                width: "100%",
-                height: "50%",
-                backgroundColor: theme.colors.secondary,
-                bottom: 0,
-              }}
-            />
-            <View
-              style={{
-                position: "absolute",
-                width: "50%",
-                height: "50%",
-                backgroundColor: theme.colors.tertiary,
-                bottom: 0,
-                right: 0,
-              }}
-            />
-          </View>
-        </View>
-        <Text className="text-xs text-foreground">{theme.name}</Text>
-      </View>
-    </Pressable>
   );
 };
