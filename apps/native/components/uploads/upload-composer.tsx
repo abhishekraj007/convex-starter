@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { Button, Spinner, Surface } from "heroui-native";
+import { Button, Spinner, Surface, useThemeColor } from "heroui-native";
 import { ImagePlus, UploadCloud } from "lucide-react-native";
 import { Text, View } from "react-native";
 import { useTranslation } from "@/hooks/use-translation";
@@ -19,6 +19,8 @@ export function UploadComposer({
   onUpload,
 }: UploadComposerProps) {
   const { t } = useTranslation();
+  const accent = useThemeColor("accent");
+  const accentForeground = useThemeColor("accent-foreground");
 
   return (
     <Surface className="gap-4 rounded-3xl p-5">
@@ -57,7 +59,7 @@ export function UploadComposer({
           isDisabled={isUploading}
           accessibilityLabel={t("starter.uploads.select")}
         >
-          <ImagePlus size={18} />
+          <ImagePlus size={18} color={accent} />
           <Button.Label>{t("starter.uploads.select")}</Button.Label>
         </Button>
 
@@ -68,10 +70,10 @@ export function UploadComposer({
           accessibilityLabel={t("starter.uploads.upload")}
         >
           {isUploading ? (
-            <Spinner size="sm" />
+            <Spinner size="sm" color={accentForeground} />
           ) : (
             <>
-              <UploadCloud size={18} />
+              <UploadCloud size={18} color={accentForeground} />
               <Button.Label>{t("starter.uploads.upload")}</Button.Label>
             </>
           )}

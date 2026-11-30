@@ -25,6 +25,7 @@ export default function NotificationsScreen() {
   const { isAuthenticated } = useConvexAuth();
   const muted = useThemeColor("muted");
   const accent = useThemeColor("accent");
+  const accentForeground = useThemeColor("accent-foreground");
   const [title, setTitle] = useState("Hello from Convex");
   const [body, setBody] = useState("This is a test notification.");
   const [isSending, setIsSending] = useState(false);
@@ -162,7 +163,7 @@ export default function NotificationsScreen() {
             isDisabled={isRequesting}
           >
             {isRequesting ? (
-              <Spinner size="sm" />
+              <Spinner size="sm" color={accentForeground} />
             ) : (
               <Button.Label>{t("notifications.enable")}</Button.Label>
             )}
@@ -213,10 +214,10 @@ export default function NotificationsScreen() {
             isDisabled={isSending}
           >
             {isSending ? (
-              <Spinner size="sm" />
+              <Spinner size="sm" color={accentForeground} />
             ) : (
               <>
-                <Send size={18} />
+                <Send size={18} color={accentForeground} />
                 <Button.Label>{t("starter.notifications.send")}</Button.Label>
               </>
             )}

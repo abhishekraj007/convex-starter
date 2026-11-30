@@ -44,7 +44,7 @@ export function HeaderActions() {
   const credits = userData?.profile?.credits ?? 0;
 
   return (
-    <View className="flex-row items-center gap-3" style={{ paddingEnd: 2 }}>
+    <View className="flex-row items-center gap-4" style={{ paddingHorizontal: 2 }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Premium"

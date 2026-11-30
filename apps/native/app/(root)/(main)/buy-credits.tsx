@@ -217,7 +217,7 @@ export default function BuyCreditsScreen() {
           }
         >
           {isPurchasing ? (
-            <Spinner size="sm" />
+            <Spinner size="sm" color={accentForeground} />
           ) : (
             <Button.Label>
               {selectedProduct
