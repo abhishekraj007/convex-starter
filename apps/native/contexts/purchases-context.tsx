@@ -153,6 +153,12 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
     try {
       const apiKey = getAPIKey();
 
+      if (!apiKey) {
+        throw new Error(
+          "RevenueCat API key is not configured for this build. Development builds use EXPO_PUBLIC_REVENUECAT_TEST_API_KEY; release builds require EXPO_PUBLIC_REVENUECAT_IOS_API_KEY.",
+        );
+      }
+
       Purchases.setLogLevel(Purchases.LOG_LEVEL.ERROR);
 
       await Purchases.configure({ apiKey });
@@ -163,25 +169,28 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
       setIsInitialized(true);
     } catch (error) {
       console.error("Error initializing purchases:", error);
-    } finally {
       setIsLoading(false);
     }
   };
 
   const getSubscriptions = async () => {
-    const offerings = await Purchases.getOfferings();
+    try {
+      const offerings = await Purchases.getOfferings();
 
-    if (offerings.current) {
-      const allPackages = offerings.current.availablePackages;
-      setPackages(allPackages);
+      if (offerings.current) {
+        const allPackages = offerings.current.availablePackages;
+        setPackages(allPackages);
 
-      const subscriptions = allPackages.filter(
-        (pkg) =>
-          pkg.product.productType === "AUTO_RENEWABLE_SUBSCRIPTION" ||
-          pkg.product.productCategory === "SUBSCRIPTION",
-      );
+        const subscriptions = allPackages.filter(
+          (pkg) =>
+            pkg.product.productType === "AUTO_RENEWABLE_SUBSCRIPTION" ||
+            pkg.product.productCategory === "SUBSCRIPTION",
+        );
 
-      setSubscriptionPackages(subscriptions);
+        setSubscriptionPackages(subscriptions);
+      }
+    } catch (error) {
+      console.error("Error fetching RevenueCat offerings:", error);
     }
   };
 
@@ -199,6 +208,8 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       console.error("Error fetching credit products:", error);
       return [];
+    } finally {
+      setIsLoading(false);
     }
   };
 
