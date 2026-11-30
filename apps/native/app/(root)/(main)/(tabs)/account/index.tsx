@@ -5,7 +5,6 @@ import {
   Separator,
   Spinner,
   Surface,
-  Switch,
   useThemeColor,
 } from "heroui-native";
 import { api, useQuery } from "@convex-starter/backend";
@@ -23,6 +22,7 @@ import {
   AccountSectionCard,
 } from "@/components/account";
 import { LanguageSheet } from "@/components/language/language-sheet";
+import { ExpoSwitch } from "@/components/expo-switch";
 import { authClient } from "@/lib/betterAuth/client";
 import { usePurchases } from "@/contexts/purchases-context";
 import { useAccountSections } from "@/hooks/use-account-sections";
@@ -208,9 +208,9 @@ export default function AccountScreen() {
                 {t("starter.account.hapticsDescription")}
               </Text>
             </View>
-            <Switch
-              isSelected={isHapticsEnabled}
-              onSelectedChange={(selected) => {
+            <ExpoSwitch
+              value={isHapticsEnabled}
+              onValueChange={(selected) => {
                 setHapticsEnabled(selected);
                 if (selected) {
                   haptics.success();

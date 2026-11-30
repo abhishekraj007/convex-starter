@@ -1,8 +1,8 @@
-import { BottomSheet, Button, Separator } from "heroui-native";
+import { Button, CloseButton, Separator } from "heroui-native";
 import { Trash2 } from "lucide-react-native";
 import { Text, View } from "react-native";
-import { useBottomSheetController } from "@/hooks/use-bottom-sheet";
 import { useTranslation } from "@/hooks/use-translation";
+import { ExpoBottomSheet } from "@/components/expo-bottom-sheet";
 
 type AccountActionsSheetProps = {
   isOpen: boolean;
@@ -22,25 +22,28 @@ export const AccountActionsSheet = ({
   onDeleteAccount,
 }: AccountActionsSheetProps) => {
   const { t } = useTranslation();
-  const { ref, onDidDismiss } = useBottomSheetController({
-    isOpen,
-    onOpenChange,
-  });
-
   return (
-    <BottomSheet ref={ref} detents={["auto"]} onDidDismiss={onDidDismiss}>
-      <BottomSheet.Content>
-        <BottomSheet.Header className="flex-row items-start justify-between gap-3">
-          <View className="flex-1 gap-1">
-            <BottomSheet.Title maxFontSizeMultiplier={2}>{t("account.actions.title")}</BottomSheet.Title>
-            <BottomSheet.Description>
-              {t("starter.account.actionsDescription")}
-            </BottomSheet.Description>
-          </View>
-          <BottomSheet.Close accessibilityLabel={t("common.close")} />
-        </BottomSheet.Header>
+    <ExpoBottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
+      <View className="flex-row items-start justify-between gap-3">
+        <View className="flex-1 gap-1">
+          <Text
+            accessibilityRole="header"
+            maxFontSizeMultiplier={2}
+            className="text-2xl font-semibold text-foreground"
+          >
+            {t("account.actions.title")}
+          </Text>
+          <Text className="text-sm text-muted">
+            {t("starter.account.actionsDescription")}
+          </Text>
+        </View>
+        <CloseButton
+          accessibilityLabel={t("common.close")}
+          onPress={() => onOpenChange(false)}
+        />
+      </View>
 
-        <BottomSheet.Body className="gap-4">
+      <View className="mt-5 gap-4">
           <Button
             variant="secondary"
             isDisabled={isClearingCache || isDeletingUser}
@@ -79,8 +82,7 @@ export const AccountActionsSheet = ({
               </Button.Label>
             </Button>
           </View>
-        </BottomSheet.Body>
-      </BottomSheet.Content>
-    </BottomSheet>
+      </View>
+    </ExpoBottomSheet>
   );
 };

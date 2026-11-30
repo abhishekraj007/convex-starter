@@ -8,7 +8,7 @@
 - Layout and components should be mobile first and responsive.
 - Do not write documentation .md file untill neccessary and it's a big feature.
 - **ALWAYS check heroui-native MCP server for available components before using native React Native components**
-- In this starter, **HeroUI Native is the established component system**. Prefer it over raw React Native or new community components. Expo's official `expo-ui` skill recommends `@expo/ui` first for greenfield apps; do not add `@expo/ui` to existing screens unless explicitly requested, because that would create a second design system.
+- In this starter, **HeroUI Native is the established component system**. Prefer it over raw React Native or new community components. `@expo/ui` is installed only for the shared `ExpoBottomSheet` and `ExpoSwitch` wrappers. Do not use other `@expo/ui` components or migrate screens to Expo UI; HeroUI remains the visual design system.
 - Prefer heroui-native components over native components when available (Button over Pressable, TextField over TextInput, Avatar for avatars, Card for cards, etc.)
 - Use heroui-native list_components tool to see all available components before implementing UI
 - **ALWAYS use expo-image for images in native apps** - provides caching, prefetching, and better performance. Use `cachePolicy="memory-disk"`, `contentFit="cover"`, and `transition` for smooth loading.
@@ -57,14 +57,15 @@ Expo's official skills are installed in `.agents/skills`: `expo-overview`, `expo
 
 | Topic | Expo official default | This starter |
 | --- | --- | --- |
-| Component source | Check `@expo/ui` first for sheets, pickers, sliders, toggles, menus, grouped forms | **HeroUI Native** is the existing design system. Do not introduce `@expo/ui` into existing screens. Use it only for a native control HeroUI cannot provide, isolated behind one shared component. |
+| Component source | Check `@expo/ui` first for sheets, pickers, sliders, toggles, menus, grouped forms | **HeroUI Native** is the visual design system. `@expo/ui` is limited to the shared `ExpoBottomSheet` and `ExpoSwitch` wrappers. |
 | Styling | Inline styles / design tokens; `expo-native-ui` says CSS and Tailwind are not supported | **Uniwind + Tailwind tokens** (`global.css`, `themes/*.css`) are the source of truth. Keep using `className` and `useThemeColor`; do not add NativeWind or raw `PlatformColor` values. |
 | Semantic colors | `Color.ios.*` / `Color.android.*` from `expo-router` | Custom HeroUI/Uniwind theme tokens, because the app supports Default, Lavender, Mint, and Sky themes. Do not mix `Color` into themed surfaces. |
 | Icons | SF Symbols via `expo-symbols`, not `@expo/vector-icons` | Use `SymbolIcon` (SF Symbols with a lucide fallback) or lucide. `@expo/vector-icons` is allowed only for brand marks (Google/Apple) or legacy auth icons. |
-| Sheets | `@expo/ui` `BottomSheet` | HeroUI `BottomSheet` (native TrueSheet). Do not add `@gorhom/bottom-sheet` or `@expo/ui` sheets. |
+| Sheets | `@expo/ui` `BottomSheet` | Use the shared `ExpoBottomSheet` wrapper for local sheets. Do not add `@gorhom/bottom-sheet` or a second sheet library. |
 | Navigation | `expo-router` native stack/tabs/sheets | Same. Follow `expo-router` skill and the native tabs/stacks already implemented. |
 | Lists | FlashList/FlatList; `@expo/ui` List is not virtualized | FlashList default, LegendList for chat/dynamic rows. See Native lists above. |
 | Motion | Reanimated 4, Gesture Handler, haptics | Same. Follow `expo-animation` and the existing `haptics` helper. |
 | Design tokens | Theme folder / tokens | Uniwind theme files plus HeroUI component conventions. Do not hardcode colors, spacing, or font sizes in screens. |
+| Toggles | `@expo/ui` `Switch` | Use the shared `ExpoSwitch` wrapper. HeroUI switches are no longer used. |
 
 For a brand-new greenfield Expo app outside this starter, follow Expo's `expo-overview` → `expo-ui`/`expo-native-ui` → `expo-design-system` defaults. This exception exists only because this repo already ships a complete HeroUI/Uniwind design system; adding a second one would be design-system drift.

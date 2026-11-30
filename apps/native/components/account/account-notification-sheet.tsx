@@ -1,16 +1,11 @@
 import { useEffect, useState } from "react";
 import { Alert, Linking, Text, View } from "react-native";
-import {
-  BottomSheet,
-  Button,
-  Separator,
-  Spinner,
-  Switch,
-} from "heroui-native";
-import { useBottomSheetController } from "@/hooks/use-bottom-sheet";
+import { Button, CloseButton, Separator, Spinner } from "heroui-native";
 import { useNotificationSettings } from "@/hooks/useNotificationSettings";
 import { useTranslation } from "@/hooks/use-translation";
 import { haptics } from "@/lib/haptics";
+import { ExpoBottomSheet } from "@/components/expo-bottom-sheet";
+import { ExpoSwitch } from "@/components/expo-switch";
 
 type AccountNotificationSheetProps = {
   isOpen: boolean;
@@ -22,10 +17,6 @@ export const AccountNotificationSheet = ({
   onOpenChange,
 }: AccountNotificationSheetProps) => {
   const { t } = useTranslation();
-  const { ref, onDidDismiss } = useBottomSheetController({
-    isOpen,
-    onOpenChange,
-  });
   const {
     isEnabled,
     isRequesting,
@@ -105,21 +96,27 @@ export const AccountNotificationSheet = ({
         : t("settings.notificationsDescription");
 
   return (
-    <BottomSheet ref={ref} detents={["auto"]} onDidDismiss={onDidDismiss}>
-      <BottomSheet.Content>
-        <BottomSheet.Header className="flex-row items-start justify-between gap-3">
-          <View className="flex-1 gap-1">
-            <BottomSheet.Title maxFontSizeMultiplier={2}>
-              {t("account.item.notifications")}
-            </BottomSheet.Title>
-            <BottomSheet.Description>
-              {t("settings.notificationsDescription")}
-            </BottomSheet.Description>
-          </View>
-          <BottomSheet.Close accessibilityLabel={t("common.close")} />
-        </BottomSheet.Header>
+    <ExpoBottomSheet isOpen={isOpen} onOpenChange={onOpenChange}>
+      <View className="flex-row items-start justify-between gap-3">
+        <View className="flex-1 gap-1">
+          <Text
+            accessibilityRole="header"
+            maxFontSizeMultiplier={2}
+            className="text-2xl font-semibold text-foreground"
+          >
+            {t("account.item.notifications")}
+          </Text>
+          <Text className="text-sm text-muted">
+            {t("settings.notificationsDescription")}
+          </Text>
+        </View>
+        <CloseButton
+          accessibilityLabel={t("common.close")}
+          onPress={() => onOpenChange(false)}
+        />
+      </View>
 
-        <BottomSheet.Body className="gap-4">
+      <View className="mt-5 gap-4">
           <View className="rounded-3xl bg-overlay p-4">
             <View className="flex-row items-center justify-between gap-4">
               <View className="flex-1 gap-1">
@@ -133,12 +130,12 @@ export const AccountNotificationSheet = ({
 
               <View className="flex-row items-center gap-2">
                 {isRequesting ? <Spinner size="sm" /> : null}
-                <Switch
-                  isSelected={isEnabled}
-                  onSelectedChange={(selected) => {
+                <ExpoSwitch
+                  value={isEnabled}
+                  onValueChange={(selected) => {
                     void handleToggle(selected);
                   }}
-                  isDisabled={isRequesting}
+                  disabled={isRequesting}
                   accessibilityLabel={t("notifications.enable")}
                 />
               </View>
@@ -163,8 +160,7 @@ export const AccountNotificationSheet = ({
               </View>
             </>
           ) : null}
-        </BottomSheet.Body>
-      </BottomSheet.Content>
-    </BottomSheet>
+      </View>
+    </ExpoBottomSheet>
   );
 };
